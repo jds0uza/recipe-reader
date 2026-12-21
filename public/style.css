@@ -1940,40 +1940,6 @@ footer a {
   box-shadow: 0 0 0 3px var(--forest-pale);
 }
 
-.voice-preset-card {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.85rem 1rem;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 0.6rem;
-  margin-bottom: 1rem;
-}
-
-.voice-preset-card .preset-label {
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: var(--ink-soft);
-}
-
-.voice-preset-card .preset-details {
-  text-align: right;
-}
-
-.voice-preset-card .preset-details strong {
-  display: block;
-  color: var(--forest);
-  font-size: 0.95rem;
-}
-
-.voice-preset-card .preset-details span {
-  display: block;
-  font-size: 0.75rem;
-  color: var(--ink-soft);
-  margin-top: 0.15rem;
-}
-
 .voice-status-card {
   display: flex;
   align-items: center;
@@ -1982,6 +1948,10 @@ footer a {
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: 0.65rem;
+}
+
+.voice-status-card[hidden] {
+  display: none;
 }
 
 .voice-status-dot {

@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#f5f1e8" />
   <title>SousChef — Hands-free recipe guidance</title>
   <link rel="preconnect" href="https://images.unsplash.com" />
-  <link rel="stylesheet" href="style.css?v=44" />
+  <link rel="stylesheet" href="style.css?v=49" />
   <link rel="icon" type="image/svg+xml" href="icons/icon-192.svg" />
 </head>
 
@@ -537,19 +537,11 @@
           </div>
         </div>
 
-        <div class="voice-preset-card">
-          <span class="preset-label">Narrator Voice</span>
-          <div class="preset-details">
-            <strong>Bella</strong>
-            <span>Warm, expressive kitchen narration</span>
-          </div>
-        </div>
-
-        <div class="voice-status-card" id="voiceStatusCard">
+        <div class="voice-status-card" id="voiceStatusCard" hidden>
           <span class="voice-status-dot" id="modalVoiceDot"></span>
           <div class="voice-status-info">
-            <strong id="modalVoiceStatusTitle">Browser Voice Active</strong>
-            <span id="modalVoiceStatusSub">Zero setup offline synthesis</span>
+            <strong id="modalVoiceStatusTitle"></strong>
+            <span id="modalVoiceStatusSub"></span>
           </div>
         </div>
       </div>
@@ -561,7 +553,7 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=47"></script>
+  <script type="module" src="app.js?v=49"></script>
 </body>
 
 </html>

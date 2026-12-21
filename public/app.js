@@ -1287,7 +1287,7 @@ class SpeechManager {
     this.speakBrowser(text, onEnd, sessionId);
   }
 
-  async speakElevenLabs(text, onEnd, sessionId) {
+  async speakElevenLabs(text, onEnd, sessionId = this.speechSessionId) {
     this.isSpeaking = true;
     const indicator = document.getElementById('speechStatusIndicator');
     if (indicator) indicator.style.display = 'inline-flex';
@@ -1371,7 +1371,7 @@ class SpeechManager {
     });
   }
 
-  speakBrowser(text, onEnd, sessionId) {
+  speakBrowser(text, onEnd, sessionId = this.speechSessionId) {
     if (!this.synth) {
       if (onEnd) onEnd();
       return;
@@ -1382,10 +1382,6 @@ class SpeechManager {
       if (this.synth.paused) this.synth.resume();
     } catch { }
 
-    const utterance = new SpeechSynthesisUtterance(text);
-    this.currentUtterance = utterance;
-    utterance.rate = 1.0;
-    utterance.pitch = 1.0;
     // Split into sentences so long steps don't hit Chrome's ~15s TTS cutoff
     // and brief pauses between sentences give the mic clean windows to hear "stop".
     const chunks = text
@@ -1393,7 +1389,6 @@ class SpeechManager {
       .map(s => s.trim())
       .filter(Boolean);
 
-    // Pick a natural English voice if available
     if (chunks.length === 0) {
       if (onEnd) onEnd();
       return;
@@ -1401,28 +1396,14 @@ class SpeechManager {
 
     const voices = this.synth.getVoices();
     const naturalVoice = voices.find(v => v.lang.startsWith('en') && (v.name.includes('Natural') || v.name.includes('Google') || v.name.includes('Samantha')));
-    if (naturalVoice) utterance.voice = naturalVoice;
 
     this.isSpeaking = true;
     const indicator = document.getElementById('speechStatusIndicator');
     if (indicator) indicator.style.display = 'inline-flex';
 
-    utterance.onstart = () => {
     const speakChunk = (index) => {
       if (sessionId !== this.speechSessionId) return;
-      this.isSpeaking = true;
-      if (indicator) indicator.style.display = 'inline-flex';
-    };
 
-    utterance.onend = () => {
-      if (sessionId !== this.speechSessionId) return;
-      this.isSpeaking = false;
-      this.currentUtterance = null;
-      this.echoDecayUntil = Date.now() + 850;
-      if (indicator) indicator.style.display = 'none';
-      setTimeout(() => {
-        if (sessionId === this.speechSessionId && !this.isSpeaking) {
-          this.currentSpokenText = '';
       const utterance = new SpeechSynthesisUtterance(chunks[index]);
       this.currentUtterance = utterance;
       utterance.rate = 1.0;
@@ -1441,9 +1422,6 @@ class SpeechManager {
           this.chunkTimer = setTimeout(() => speakChunk(index + 1), 220);
           return;
         }
-      }, 900);
-      if (onEnd) onEnd();
-    };
         this.isSpeaking = false;
         this.currentUtterance = null;
         this.echoDecayUntil = Date.now() + 850;
@@ -1456,18 +1434,6 @@ class SpeechManager {
         if (onEnd) onEnd();
       };
 
-    utterance.onerror = (e) => {
-      if (sessionId !== this.speechSessionId) return;
-      this.isSpeaking = false;
-      this.currentUtterance = null;
-      this.echoDecayUntil = Date.now() + 300;
-      if (indicator) indicator.style.display = 'none';
-      if (e.error !== 'interrupted' && e.error !== 'canceled') {
-        console.error('TTS error:', e);
-      }
-      if (onEnd && e.error !== 'interrupted' && e.error !== 'canceled') {
-        onEnd();
-      }
       utterance.onerror = (e) => {
         if (sessionId !== this.speechSessionId) return;
         this.isSpeaking = false;
@@ -1485,7 +1451,6 @@ class SpeechManager {
       this.synth.speak(utterance);
     };
 
-    this.synth.speak(utterance);
     speakChunk(0);
   }
 
@@ -1626,12 +1591,28 @@ class VoiceSettingsModalManager {
     this.updateUi();
   }
 
+  showStatus(title, sub, variant = '') {
+    if (!this.statusCard) return;
+    if (this.statusTitle) this.statusTitle.textContent = title;
+    if (this.statusSub) this.statusSub.textContent = sub;
+    if (this.modalDot) {
+      this.modalDot.className = variant ? `voice-status-dot ${variant}` : 'voice-status-dot';
+    }
+    this.statusCard.classList.toggle('error', variant === 'has-error');
+    this.statusCard.hidden = false;
+  }
+
+  hideStatus() {
+    if (!this.statusCard) return;
+    this.statusCard.hidden = true;
+    this.statusCard.classList.remove('error');
+  }
+
   async verifyApiKey(keyToUse) {
     const key = (keyToUse || this.apiKeyInput?.value || this.speech.elevenKey || '').trim();
     if (!key) return false;
 
-    if (this.statusTitle) this.statusTitle.textContent = 'Connecting to ElevenLabs...';
-    if (this.statusSub) this.statusSub.textContent = 'Verifying API key...';
+    this.showStatus('Connecting to ElevenLabs...', 'Verifying API key...');
     if (this.fetchBtn) {
       this.fetchBtn.disabled = true;
       this.fetchBtn.textContent = 'Checking...';
@@ -1651,17 +1632,11 @@ class VoiceSettingsModalManager {
         throw new Error(errMsg);
       }
 
-      if (this.statusTitle) this.statusTitle.textContent = 'ElevenLabs Connected!';
-      if (this.statusSub) this.statusSub.textContent = 'API key verified. Narrator voice set to Bella (Warm & Expressive).';
-      if (this.modalDot) this.modalDot.className = 'voice-status-dot active-eleven';
-      if (this.statusCard) this.statusCard.classList.remove('error');
+      this.showStatus('ElevenLabs Connected!', 'API key verified. Ready to use Bella.', 'active-eleven');
       return true;
     } catch (err) {
       console.warn('ElevenLabs key verification failed:', err);
-      if (this.statusTitle) this.statusTitle.textContent = 'API Key Rejected';
-      if (this.statusSub) this.statusSub.textContent = `${err.message}. Please check your key at elevenlabs.io`;
-      if (this.modalDot) this.modalDot.className = 'voice-status-dot has-error';
-      if (this.statusCard) this.statusCard.classList.add('error');
+      this.showStatus('API Key Rejected', `${err.message}. Please check your key at elevenlabs.io`, 'has-error');
       return false;
     } finally {
       if (this.fetchBtn) {
@@ -1679,6 +1654,7 @@ class VoiceSettingsModalManager {
     const radioEleven = document.getElementById('radioProviderEleven');
     if (radioBrowser) radioBrowser.checked = !this.speech.isElevenLabsActive;
     if (radioEleven) radioEleven.checked = this.speech.isElevenLabsActive;
+    this.hideStatus();
     this.updateUi();
     this.modal.classList.remove('hidden');
     if (this.apiKeyInput) this.apiKeyInput.focus();
@@ -1725,8 +1701,8 @@ class VoiceSettingsModalManager {
     localStorage.setItem('souschef_voice_provider', 'browser');
     if (this.apiKeyInput) this.apiKeyInput.value = '';
     this.speech.loadSettings();
+    this.hideStatus();
     this.updateUi();
-    if (this.statusCard) this.statusCard.classList.remove('error');
     this.app?.recordAudit('🗑️ ElevenLabs API key removed. Using default browser voice.');
   }
 
@@ -1741,29 +1717,26 @@ class VoiceSettingsModalManager {
     const radioEleven = document.getElementById('radioProviderEleven');
     const testWithEleven = radioEleven ? radioEleven.checked : Boolean(key);
 
+    this.speech.stop();
+
     if (testWithEleven && key) {
       try {
-        if (this.statusTitle) this.statusTitle.textContent = 'Testing ElevenLabs (Bella)...';
-        if (this.statusSub) this.statusSub.textContent = 'Streaming audio from ElevenLabs API...';
+        this.showStatus('Testing ElevenLabs (Bella)...', 'Streaming audio from ElevenLabs API...');
 
         this.speech.elevenKey = key;
         this.speech.elevenVoiceId = 'EXAVITQu4vr4xnSDxMaL';
 
         await this.speech.speakElevenLabs('Ready to cook hands-free.');
 
-        if (this.statusTitle) this.statusTitle.textContent = 'ElevenLabs Audio Working!';
-        if (this.statusSub) this.statusSub.textContent = 'Successfully played audio using Bella.';
-        if (this.modalDot) this.modalDot.className = 'voice-status-dot active-eleven';
-        if (this.statusCard) this.statusCard.classList.remove('error');
+        this.showStatus('ElevenLabs Audio Working!', 'Successfully played audio using Bella.', 'active-eleven');
       } catch (err) {
         console.error('Test voice error:', err);
-        if (this.statusTitle) this.statusTitle.textContent = 'ElevenLabs Playback Failed';
-        if (this.statusSub) this.statusSub.textContent = `${err.message}. Falling back to browser voice.`;
-        if (this.modalDot) this.modalDot.className = 'voice-status-dot has-error';
-        if (this.statusCard) this.statusCard.classList.add('error');
+        this.showStatus('ElevenLabs Playback Failed', `${err.message}. Falling back to browser voice.`, 'has-error');
+        this.speech.stop();
         this.speech.speakBrowser('ElevenLabs failed to connect. Falling back to browser speech.');
       }
     } else {
+      this.hideStatus();
       this.speech.speakBrowser('Ready to cook hands-free with default browser speech.');
     }
 
@@ -1775,7 +1748,6 @@ class VoiceSettingsModalManager {
 
   updateUi() {
     const isEleven = this.speech.isElevenLabsActive;
-    const hasKey = Boolean(this.speech.elevenKey && this.speech.elevenKey.trim().length > 10);
 
     if (this.btnDefault) {
       this.btnDefault.classList.toggle('is-active', !isEleven);
@@ -1790,33 +1762,10 @@ class VoiceSettingsModalManager {
       this.headerDot.classList.toggle('active-eleven', isEleven);
     }
 
-    if (this.modalDot) {
-      this.modalDot.classList.toggle('active-eleven', isEleven);
-    }
-
     const radioBrowser = document.getElementById('radioProviderBrowser');
     const radioEleven = document.getElementById('radioProviderEleven');
     if (radioBrowser) radioBrowser.checked = !isEleven;
     if (radioEleven) radioEleven.checked = isEleven;
-
-    if (this.statusTitle) {
-      if (isEleven) {
-        this.statusTitle.textContent = 'ElevenLabs Active (Bella)';
-      } else if (hasKey) {
-        this.statusTitle.textContent = 'Default Voice Active (ElevenLabs standby)';
-      } else {
-        this.statusTitle.textContent = 'Default Browser Voice Active';
-      }
-    }
-    if (this.statusSub) {
-      if (isEleven) {
-        this.statusSub.textContent = 'Ultra-realistic streaming voice enabled';
-      } else if (hasKey) {
-        this.statusSub.textContent = 'Using default offline browser voice. ElevenLabs key is saved.';
-      } else {
-        this.statusSub.textContent = 'Zero-setup offline speech synthesis';
-      }
-    }
   }
 }
 
