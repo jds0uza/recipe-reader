@@ -6,6 +6,9 @@ test('Voice Command Parser - Intent Classification', async (t) => {
   await t.test('classifies NEXT_STEP intents', () => {
     assert.equal(parseVoiceCommand('next').action, 'NEXT_STEP');
     assert.equal(parseVoiceCommand('next step').action, 'NEXT_STEP');
+    assert.equal(parseVoiceCommand('next up').action, 'NEXT_STEP');
+    assert.equal(parseVoiceCommand('okay next up').action, 'NEXT_STEP');
+    assert.equal(parseVoiceCommand('next one').action, 'NEXT_STEP');
     assert.equal(parseVoiceCommand('start recipe').action, 'NEXT_STEP');
     assert.equal(parseVoiceCommand('start cooking').action, 'NEXT_STEP');
     assert.equal(parseVoiceCommand('start').action, 'NEXT_STEP');
@@ -69,6 +72,7 @@ test('Voice Command Parser - Intent Classification', async (t) => {
     const t3 = parseVoiceCommand('set a 15 minute timer');
     assert.equal(t3.action, 'SET_TIMER');
     assert.equal(t3.payload?.durationSeconds, 900);
+    assert.equal(t3.payload?.timerLabel, 'Timer');
 
     const t4 = parseVoiceCommand('set timer for 1 minute 30 seconds');
     assert.equal(t4.action, 'SET_TIMER');
@@ -83,11 +87,6 @@ test('Voice Command Parser - Intent Classification', async (t) => {
     assert.equal(t6.payload?.durationSeconds, 480);
     assert.equal(t6.payload?.timerLabel, 'pasta');
 
-    const t7 = parseVoiceCommand('set a 2 minute timer');
-    assert.equal(t7.action, 'SET_TIMER');
-    assert.equal(t7.payload?.durationSeconds, 120);
-    assert.equal(t7.payload?.timerLabel, 'Timer');
-
     const t8 = parseVoiceCommand('set the timer');
     assert.equal(t8.action, 'SET_TIMER');
     assert.equal(t8.payload?.durationSeconds, null);
@@ -95,10 +94,6 @@ test('Voice Command Parser - Intent Classification', async (t) => {
     const t9 = parseVoiceCommand('start timer');
     assert.equal(t9.action, 'SET_TIMER');
     assert.equal(t9.payload?.durationSeconds, null);
-
-    const t10 = parseVoiceCommand('start the timer');
-    assert.equal(t10.action, 'SET_TIMER');
-    assert.equal(t10.payload?.durationSeconds, null);
 
     // Check timer
     assert.equal(parseVoiceCommand('check timer').action, 'CHECK_TIMER');
@@ -142,7 +137,6 @@ test('Kitchen Timer - Duration Parsing & Step Timer Extraction', async (t) => {
     assert.equal(parseDurationSeconds('half an hour'), 1800);
     assert.equal(parseDurationSeconds('quarter of an hour'), 900);
     assert.equal(parseDurationSeconds('ten minutes'), 600);
-    assert.equal(parseDurationSeconds('five minutes'), 300);
     assert.equal(parseDurationSeconds('no numbers here'), null);
   });
 

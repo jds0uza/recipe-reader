@@ -83,7 +83,7 @@ export interface VoiceCommandIntent {
   payload?: {
     stepIndex?: number;
     ingredientName?: string;
-    durationSeconds?: number;
+    durationSeconds?: number | null;
     timerLabel?: string;
   };
   rawTranscript: string;

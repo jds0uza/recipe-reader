@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#f5f1e8" />
   <title>SousChef — Hands-free recipe guidance</title>
   <link rel="preconnect" href="https://images.unsplash.com" />
-  <link rel="stylesheet" href="style.css?v=30" />
+  <link rel="stylesheet" href="style.css?v=44" />
   <link rel="icon" type="image/svg+xml" href="icons/icon-192.svg" />
 </head>
 
@@ -71,15 +71,26 @@
         </svg></span>
       <span>
         <strong>SousChef</strong>
-        <small>Your hands-free cooking companion</small>
       </span>
     </a>
     <div class="header-actions">
-      <button id="btnVoiceSettings" class="btn-voice-settings" title="Voice Provider Settings (ElevenLabs / Browser)">
-        <span class="voice-badge-dot" id="headerVoiceDot"></span>
-        <span id="voiceProviderLabel">Browser Voice</span>
-        <svg class="gear-icon" viewBox="0 0 24 24"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
-      </button>
+      <div class="voice-switcher" role="group" aria-label="Voice narrator provider">
+        <button type="button" id="btnVoiceDefault" class="btn-voice-tab is-active" title="Switch to default browser voice">
+          <span class="voice-tab-dot default-dot"></span>
+          <span>Default Voice</span>
+        </button>
+        <button type="button" id="btnVoiceEleven" class="btn-voice-tab" title="Switch to ElevenLabs voice (Bella)">
+          <span class="voice-badge-dot" id="headerVoiceDot"></span>
+          <span>ElevenLabs</span>
+        </button>
+        <button type="button" id="btnVoiceSettings" class="btn-voice-gear" title="ElevenLabs Settings" aria-label="ElevenLabs Settings">
+          <svg class="gear-icon" viewBox="0 0 24 24">
+            <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" />
+            <path
+              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+          </svg>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -93,9 +104,13 @@
       </div>
 
       <div class="loader-panel">
-        <div class="loader-tab-row" role="tablist">
-          <button id="tabUrlMode" class="btn-loader-tab active" type="button" role="tab" aria-selected="true">🔗 Recipe URL</button>
-          <button id="tabTextMode" class="btn-loader-tab" type="button" role="tab" aria-selected="false">📋 Paste Recipe Text</button>
+        <div class="loader-tab-row">
+          <div class="loader-tabs" role="tablist">
+            <button id="tabUrlMode" class="btn-loader-tab active" type="button" role="tab" aria-selected="true">Recipe
+              URL</button>
+            <button id="tabTextMode" class="btn-loader-tab" type="button" role="tab" aria-selected="false">Paste
+              text</button>
+          </div>
         </div>
 
         <div id="urlModeContainer">
@@ -103,7 +118,8 @@
             <span class="input-icon"><svg>
                 <use href="#icon-link"></use>
               </svg></span>
-            <input type="url" id="recipeUrlInput" class="url-input" placeholder="https://your-favorite-recipe.com/..." />
+            <input type="url" id="recipeUrlInput" class="url-input"
+              placeholder="https://your-favorite-recipe.com/..." />
             <button class="btn-primary" id="btnLoadUrl">
               <span>Go!</span>
               <svg>
@@ -111,20 +127,12 @@
               </svg>
             </button>
           </div>
-          <div class="sample-row">
-            <span>Or start with a sample</span>
-            <select id="sampleSelect" class="sample-select" aria-label="Choose a sample recipe">
-              <option value="">Choose a recipe</option>
-              <option value="cookies">Chocolate chip cookies</option>
-              <option value="chicken">Tuscan garlic chicken</option>
-              <option value="pancakes">Blueberry pancakes</option>
-            </select>
-          </div>
         </div>
 
         <div id="textModeContainer" class="text-mode-container" hidden>
-          <p class="text-mode-hint">Copy & paste any recipe's text, ingredients & instructions, or JSON-LD:</p>
-          <textarea id="recipeTextInput" class="recipe-text-input" rows="4" placeholder="Classic Pancakes&#10;Yield: 4 servings&#10;&#10;Ingredients:&#10;• 1 1/2 cups flour&#10;• 1 cup milk&#10;• 1 egg&#10;&#10;Instructions:&#10;1. Whisk flour, milk, and egg in a bowl.&#10;2. Cook on medium-heat griddle for 3 mins per side."></textarea>
+          <p class="text-mode-hint">Paste any recipe's ingredients, instructions, or JSON-LD:</p>
+          <textarea id="recipeTextInput" class="recipe-text-input" rows="4"
+            placeholder="Classic Pancakes&#10;Yield: 4 servings&#10;&#10;Ingredients:&#10;• 1 1/2 cups flour&#10;• 1 cup milk&#10;• 1 egg&#10;&#10;Instructions:&#10;1. Whisk flour, milk, and egg in a bowl.&#10;2. Cook on medium-heat griddle for 3 mins per side."></textarea>
           <div class="text-mode-actions">
             <button class="btn-primary btn-load-text" id="btnLoadText">
               <span>Start Cooking</span>
@@ -135,8 +143,18 @@
           </div>
         </div>
 
+        <div id="loaderFeedback" class="loader-feedback" role="status" aria-live="polite" hidden></div>
+
         <div class="bookmarklet-tip">
-          <span>💡 <strong>1-Click Importer:</strong> Drag <a class="bookmarklet-link" href="javascript:(function(){var s=document.querySelector('script[type=&quot;application/ld+json&quot;]');var target=window.location.origin.includes('github.io')?window.location.origin+window.location.pathname:'https://jds0uza.github.io/recipe-reader/';if(s){window.open(target+'#recipe='+encodeURIComponent(s.innerText),'_blank');}else{window.open(target+'#url='+encodeURIComponent(window.location.href),'_blank');}})();" onclick="alert('Drag this button to your browser Bookmarks Bar, then click it on any recipe website!'); return false;">👨‍🍳 Cook with SousChef</a> to your bookmarks bar to import any recipe instantly.</span>
+          <span class="bookmarklet-caption">Drag to bookmarks bar for 1-click import</span>
+          <a class="bookmarklet-link"
+            href="javascript:(function(){var s=document.querySelector('script[type=&quot;application/ld+json&quot;]');var target=window.location.origin.includes('github.io')?window.location.origin+window.location.pathname:'https://jds0uza.github.io/recipe-reader/';if(s){window.open(target+'#recipe='+encodeURIComponent(s.innerText),'_blank');}else{window.open(target+'#url='+encodeURIComponent(window.location.href),'_blank');}})();"
+            onclick="alert('Drag this button to your browser Bookmarks Bar, then click it on any recipe website!'); return false;">
+            <svg aria-hidden="true">
+              <use href="#icon-chef"></use>
+            </svg>
+            <span>Cook with SousChef</span>
+          </a>
         </div>
       </div>
     </section>
@@ -147,11 +165,11 @@
           <div class="recipe-summary-copy">
             <span class="eyebrow">Now cooking</span>
             <h2 id="recipeTitleDisplay">Recipe overview</h2>
-            <p id="recipeDescDisplay">Load a recipe URL or choose a sample to begin your guided cooking session.</p>
+            <p id="recipeDescDisplay">Load a recipe URL or paste recipe text to begin your guided cooking session.</p>
           </div>
           <div class="yield-block">
             <span>Yield</span>
-            <strong id="servingsDisplay">4 servings</strong>
+            <strong id="servingsDisplay">—</strong>
           </div>
         </section>
 
@@ -184,13 +202,6 @@
             </div>
           </div>
 
-          <div class="voice-reminder">
-            <svg>
-              <use href="#icon-spark"></use>
-            </svg>
-            <span>Your hands can stay busy. Say “repeat,” “back,” or “how much butter?” at any time.</span>
-          </div>
-
           <div class="step-actions">
             <button class="btn-secondary action-compact" id="btnPrevStep" title="Go to the previous step">
               <svg>
@@ -213,6 +224,13 @@
               </svg>
             </button>
           </div>
+
+          <div class="voice-reminder">
+            <svg>
+              <use href="#icon-spark"></use>
+            </svg>
+            <span>Your hands can stay busy. Say “repeat,” “back,” or “how much butter?” at any time.</span>
+          </div>
         </section>
       </div>
 
@@ -233,10 +251,11 @@
                 aria-label="Toggle microphone listening">
                 <svg class="cat-svg" viewBox="0 0 200 200" aria-hidden="true">
                   <!-- Cat Tail -->
-                  <path class="cat-tail" d="M 142 145 C 165 142 182 125 180 102 C 178 88 165 82 155 88 C 148 93 150 104 158 104 C 168 104 170 120 152 130 C 145 133 138 136 135 138"
+                  <path class="cat-tail"
+                    d="M 142 145 C 165 142 182 125 180 102 C 178 88 165 82 155 88 C 148 93 150 104 158 104 C 168 104 170 120 152 130 C 145 133 138 136 135 138"
                     fill="none" stroke="#F4A261" stroke-width="14" stroke-linecap="round" />
-                  <path class="cat-tail-tip" d="M 180 102 C 178 88 165 82 155 88"
-                    fill="none" stroke="#E76F51" stroke-width="14" stroke-linecap="round" />
+                  <path class="cat-tail-tip" d="M 180 102 C 178 88 165 82 155 88" fill="none" stroke="#E76F51"
+                    stroke-width="14" stroke-linecap="round" />
 
                   <!-- Main Cat Body Group (breathing animated when sleeping) -->
                   <g class="cat-body-group">
@@ -247,11 +266,13 @@
                     <!-- Cat Ears -->
                     <g class="cat-ears">
                       <g class="cat-ear-left">
-                        <polygon points="54,66 42,20 82,46" fill="#F4A261" stroke="#E76F51" stroke-width="2" stroke-linejoin="round" />
+                        <polygon points="54,66 42,20 82,46" fill="#F4A261" stroke="#E76F51" stroke-width="2"
+                          stroke-linejoin="round" />
                         <polygon points="56,60 48,28 76,46" fill="#FFCCD5" />
                       </g>
                       <g class="cat-ear-right">
-                        <polygon points="146,66 158,20 118,46" fill="#F4A261" stroke="#E76F51" stroke-width="2" stroke-linejoin="round" />
+                        <polygon points="146,66 158,20 118,46" fill="#F4A261" stroke="#E76F51" stroke-width="2"
+                          stroke-linejoin="round" />
                         <polygon points="144,60 152,28 124,46" fill="#FFCCD5" />
                       </g>
                     </g>
@@ -260,17 +281,18 @@
                     <ellipse cx="100" cy="74" rx="46" ry="38" fill="#F4A261" />
 
                     <!-- Ginger Forehead Stripes -->
-                    <path d="M 100 42 L 100 52 M 92 45 L 94 53 M 108 45 L 106 53"
-                      stroke="#E76F51" stroke-width="3" stroke-linecap="round" />
+                    <path d="M 100 42 L 100 52 M 92 45 L 94 53 M 108 45 L 106 53" stroke="#E76F51" stroke-width="3"
+                      stroke-linecap="round" />
 
                     <!-- Chef Toque Hat perched on head -->
                     <g class="cat-chef-hat">
-                      <rect x="84" y="32" width="32" height="8" rx="3" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1.5" />
+                      <rect x="84" y="32" width="32" height="8" rx="3" fill="#FFFFFF" stroke="#D1D5DB"
+                        stroke-width="1.5" />
                       <line x1="87" y1="36" x2="113" y2="36" stroke="#E5E7EB" stroke-width="1" />
-                      <path d="M 84 32 C 78 26 80 14 90 14 C 92 8 108 8 110 14 C 120 14 122 26 116 32 Z"
-                        fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1.5" />
-                      <path d="M 94 18 C 96 24 96 30 96 32 M 104 18 C 104 24 104 30 104 32"
-                        stroke="#F3F4F6" stroke-width="1.5" stroke-linecap="round" />
+                      <path d="M 84 32 C 78 26 80 14 90 14 C 92 8 108 8 110 14 C 120 14 122 26 116 32 Z" fill="#FFFFFF"
+                        stroke="#D1D5DB" stroke-width="1.5" />
+                      <path d="M 94 18 C 96 24 96 30 96 32 M 104 18 C 104 24 104 30 104 32" stroke="#F3F4F6"
+                        stroke-width="1.5" stroke-linecap="round" />
                     </g>
 
                     <!-- Whiskers -->
@@ -283,9 +305,12 @@
 
                     <!-- Sleeping Face (visible when mic is off) -->
                     <g class="face-sleeping">
-                      <path d="M 72 74 Q 80 82 88 74" fill="none" stroke="#374151" stroke-width="3" stroke-linecap="round" />
-                      <path d="M 112 74 Q 120 82 128 74" fill="none" stroke="#374151" stroke-width="3" stroke-linecap="round" />
-                      <path d="M 94 85 Q 98 88 100 85 Q 102 88 106 85" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" />
+                      <path d="M 72 74 Q 80 82 88 74" fill="none" stroke="#374151" stroke-width="3"
+                        stroke-linecap="round" />
+                      <path d="M 112 74 Q 120 82 128 74" fill="none" stroke="#374151" stroke-width="3"
+                        stroke-linecap="round" />
+                      <path d="M 94 85 Q 98 88 100 85 Q 102 88 106 85" fill="none" stroke="#374151" stroke-width="2"
+                        stroke-linecap="round" />
                       <ellipse cx="68" cy="80" rx="5" ry="3" fill="#FF85A1" opacity="0.35" />
                       <ellipse cx="132" cy="80" rx="5" ry="3" fill="#FF85A1" opacity="0.35" />
                       <g class="zzz-group">
@@ -313,6 +338,18 @@
                       <path d="M 96 85 Q 100 83 104 85 Q 100 92 96 85 Z" fill="#F87171" />
                     </g>
 
+                    <!-- Celebrating Face (visible when recipe is completed) -->
+                    <g class="face-celebrating">
+                      <path d="M 71 74 Q 80 63 89 74" fill="none" stroke="#1E293B" stroke-width="3.5"
+                        stroke-linecap="round" />
+                      <path d="M 111 74 Q 120 63 129 74" fill="none" stroke="#1E293B" stroke-width="3.5"
+                        stroke-linecap="round" />
+                      <ellipse cx="66" cy="81" rx="7" ry="4.5" fill="#FF85A1" opacity="0.75" />
+                      <ellipse cx="134" cy="81" rx="7" ry="4.5" fill="#FF85A1" opacity="0.75" />
+                      <path d="M 92 83 Q 100 81 108 83 Q 100 96 92 83 Z" fill="#991B1B" />
+                      <path d="M 95 87 Q 100 85 105 87 Q 100 94 95 87 Z" fill="#F87171" />
+                    </g>
+
                     <!-- Pink Nose (shared) -->
                     <polygon points="97,78 103,78 100,82" fill="#E76F51" />
 
@@ -323,7 +360,8 @@
                       <circle class="mic-glow-ring" cx="100" cy="126" r="26" />
                       <circle class="mic-capsule" cx="100" cy="126" r="24" />
                       <circle cx="100" cy="126" r="20" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.5" />
-                      <g class="mic-glyph" stroke="#FFFFFF" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                      <g class="mic-glyph" stroke="#FFFFFF" stroke-width="2" fill="none" stroke-linecap="round"
+                        stroke-linejoin="round">
                         <rect x="96" y="117" width="8" height="12" rx="4" />
                         <path d="M 92 123 C 92 127.4 95.6 131 100 131 C 104.4 131 108 127.4 108 123" />
                         <line x1="100" y1="131" x2="100" y2="135" />
@@ -347,6 +385,16 @@
                       </g>
                     </g>
                   </g>
+
+                  <!-- Celebration Confetti & Sparkles (visible when recipe is completed) -->
+                  <g class="cat-confetti">
+                    <path class="confetti-spark c-1" d="M 32 38 L 35 45 L 42 48 L 35 51 L 32 58 L 29 51 L 22 48 L 29 45 Z" fill="#D8A641" />
+                    <path class="confetti-spark c-2" d="M 168 34 L 170.5 40 L 176.5 42.5 L 170.5 45 L 168 51 L 165.5 45 L 159.5 42.5 L 165.5 40 Z" fill="#C65D3B" />
+                    <circle class="confetti-dot c-3" cx="52" cy="18" r="4" fill="#C65D3B" />
+                    <circle class="confetti-dot c-4" cx="148" cy="16" r="4" fill="#214D3B" />
+                    <rect class="confetti-dot c-5" x="24" y="78" width="7" height="4" rx="2" fill="#FF85A1" transform="rotate(-25 27 80)" />
+                    <rect class="confetti-dot c-6" x="168" y="74" width="7" height="4" rx="2" fill="#D8A641" transform="rotate(28 171 76)" />
+                  </g>
                 </svg>
               </button>
             </div>
@@ -369,7 +417,9 @@
           <div id="activeTimersContainer" class="active-timers-container" hidden>
             <div class="active-timers-header">
               <span class="active-timers-title">
-                <svg><use href="#icon-timer"></use></svg>
+                <svg>
+                  <use href="#icon-timer"></use>
+                </svg>
                 Cooking Timers
               </span>
             </div>
@@ -437,18 +487,22 @@
   </footer>
 
   <!-- ELEVENLABS / VOICE SETTINGS MODAL -->
-  <div id="voiceSettingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div id="voiceSettingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true"
+    aria-labelledby="modalTitle">
     <div class="modal-dialog">
       <div class="modal-header">
         <div class="modal-title-cluster">
-          <svg class="modal-title-icon"><use href="#icon-spark"></use></svg>
+          <svg class="modal-title-icon">
+            <use href="#icon-spark"></use>
+          </svg>
           <h3 id="modalTitle">Voice Synthesis Settings</h3>
         </div>
         <button id="btnCloseVoiceModal" class="btn-close-modal" aria-label="Close modal">✕</button>
       </div>
       <div class="modal-body">
         <p class="modal-description">
-          SousChef runs 100% offline using your browser's built-in voice. To test with realistic <strong>ElevenLabs AI studio voices</strong>, enter your personal API key below.
+          SousChef runs 100% offline using your browser's built-in voice. To test with realistic <strong>ElevenLabs AI
+            studio voices</strong>, enter your personal API key below.
         </p>
 
         <div class="form-group">
@@ -456,20 +510,39 @@
           <div class="input-password-row">
             <input type="password" id="inputElevenApiKey" placeholder="sk_..." autocomplete="off" spellcheck="false" />
             <button type="button" id="btnToggleApiKeyVis" class="btn-input-addon" title="Show / Hide Key">👁️</button>
-            <button type="button" id="btnFetchVoices" class="btn-input-action" title="Verify key & load your account voices">Connect</button>
+            <button type="button" id="btnFetchVoices" class="btn-input-action"
+              title="Verify key & load your account voices">Connect</button>
           </div>
-          <span class="field-hint">🔒 Stored exclusively in your browser's local storage. Never logged or sent to any third party.</span>
+          <span class="field-hint">🔒 Stored exclusively in your browser's local storage. Never logged or sent to any
+            third party.</span>
         </div>
 
-        <div class="form-group">
-          <label for="selectElevenVoice">Voice Personality</label>
-          <select id="selectElevenVoice">
-            <option value="21m00Tcm4TlvDq8ikWAM">Rachel (Calm, Warm, Friendly) - Recommended</option>
-            <option value="AZnzlk1XvdvUeBnXmlld">Domi (Clear, Energetic)</option>
-            <option value="EXAVITQu4vr4xnSDxMaL">Bella (Expressive, Warm)</option>
-            <option value="ErXwobaYiN019PkySvjV">Antoni (Crisp, Engaging Male)</option>
-            <option value="pNInz6obpgDQGcFmaJgB">Adam (Deep, Natural Male)</option>
-          </select>
+        <div class="form-group" id="voiceProviderSelectionGroup">
+          <label>Active Voice Provider</label>
+          <div class="voice-provider-radios">
+            <label class="voice-radio-card" id="radioLabelDefault">
+              <input type="radio" name="modalVoiceProvider" value="browser" id="radioProviderBrowser" checked />
+              <div class="radio-card-content">
+                <strong>Default Voice</strong>
+                <span>Zero-setup offline browser speech</span>
+              </div>
+            </label>
+            <label class="voice-radio-card" id="radioLabelEleven">
+              <input type="radio" name="modalVoiceProvider" value="elevenlabs" id="radioProviderEleven" />
+              <div class="radio-card-content">
+                <strong>ElevenLabs (Bella)</strong>
+                <span>Ultra-realistic AI studio voice</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="voice-preset-card">
+          <span class="preset-label">Narrator Voice</span>
+          <div class="preset-details">
+            <strong>Bella</strong>
+            <span>Warm, expressive kitchen narration</span>
+          </div>
         </div>
 
         <div class="voice-status-card" id="voiceStatusCard">
@@ -488,7 +561,7 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=30"></script>
+  <script type="module" src="app.js?v=47"></script>
 </body>
 
 </html>

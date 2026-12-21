@@ -53,101 +53,45 @@ function formatQuantityFraction(qty) {
   return (Math.round(qty * 100) / 100).toString();
 }
 
-const UNIT_EXPANSIONS = {
-  tsp: { singular: 'teaspoon', plural: 'teaspoons' },
-  ts: { singular: 'teaspoon', plural: 'teaspoons' },
-  teaspoon: { singular: 'teaspoon', plural: 'teaspoons' },
-  teaspoons: { singular: 'teaspoon', plural: 'teaspoons' },
+// Declarative unit definitions: [singular, pluralOverride (null defaults to singular + 's'), aliases]
+const UNIT_DEFINITIONS = [
+  ['teaspoon', null, ['tsp', 'ts']],
+  ['tablespoon', null, ['tbsp', 'tbs', 'tb']],
+  ['cup', null, ['c']],
+  ['ounce', null, ['oz']],
+  ['fluid ounce', null, ['fl oz', 'fl. oz', 'fl oz.']],
+  ['pound', null, ['lb', 'lbs']],
+  ['gram', null, ['g']],
+  ['kilogram', null, ['kg', 'kgs']],
+  ['milliliter', null, ['ml']],
+  ['liter', null, ['l']],
+  ['pint', null, ['pt']],
+  ['quart', null, ['qt']],
+  ['gallon', null, ['gal']],
+  ['pinch', 'pinches', []],
+  ['dash', 'dashes', []],
+  ['clove', null, []],
+  ['slice', null, []],
+  ['piece', null, []],
+  ['sprig', null, []],
+  ['stalk', null, []],
+  ['can', null, []],
+  ['package', null, ['pkg', 'pkgs']],
+  ['bunch', 'bunches', []],
+  ['head', null, []],
+];
 
-  tbsp: { singular: 'tablespoon', plural: 'tablespoons' },
-  tbs: { singular: 'tablespoon', plural: 'tablespoons' },
-  tb: { singular: 'tablespoon', plural: 'tablespoons' },
-  tablespoon: { singular: 'tablespoon', plural: 'tablespoons' },
-  tablespoons: { singular: 'tablespoon', plural: 'tablespoons' },
+const UNIT_EXPANSIONS = {};
 
-  c: { singular: 'cup', plural: 'cups' },
-  cup: { singular: 'cup', plural: 'cups' },
-  cups: { singular: 'cup', plural: 'cups' },
-
-  oz: { singular: 'ounce', plural: 'ounces' },
-  ounce: { singular: 'ounce', plural: 'ounces' },
-  ounces: { singular: 'ounce', plural: 'ounces' },
-
-  'fl oz': { singular: 'fluid ounce', plural: 'fluid ounces' },
-  'fl. oz': { singular: 'fluid ounce', plural: 'fluid ounces' },
-  'fl oz.': { singular: 'fluid ounce', plural: 'fluid ounces' },
-  'fluid ounce': { singular: 'fluid ounce', plural: 'fluid ounces' },
-  'fluid ounces': { singular: 'fluid ounce', plural: 'fluid ounces' },
-
-  lb: { singular: 'pound', plural: 'pounds' },
-  lbs: { singular: 'pound', plural: 'pounds' },
-  pound: { singular: 'pound', plural: 'pounds' },
-  pounds: { singular: 'pound', plural: 'pounds' },
-
-  g: { singular: 'gram', plural: 'grams' },
-  gram: { singular: 'gram', plural: 'grams' },
-  grams: { singular: 'gram', plural: 'grams' },
-
-  kg: { singular: 'kilogram', plural: 'kilograms' },
-  kgs: { singular: 'kilogram', plural: 'kilograms' },
-  kilogram: { singular: 'kilogram', plural: 'kilograms' },
-  kilograms: { singular: 'kilogram', plural: 'kilograms' },
-
-  ml: { singular: 'milliliter', plural: 'milliliters' },
-  milliliter: { singular: 'milliliter', plural: 'milliliters' },
-  milliliters: { singular: 'milliliter', plural: 'milliliters' },
-
-  l: { singular: 'liter', plural: 'liters' },
-  liter: { singular: 'liter', plural: 'liters' },
-  liters: { singular: 'liter', plural: 'liters' },
-
-  pt: { singular: 'pint', plural: 'pints' },
-  pint: { singular: 'pint', plural: 'pints' },
-  pints: { singular: 'pint', plural: 'pints' },
-
-  qt: { singular: 'quart', plural: 'quarts' },
-  quart: { singular: 'quart', plural: 'quarts' },
-  quarts: { singular: 'quart', plural: 'quarts' },
-
-  gal: { singular: 'gallon', plural: 'gallons' },
-  gallon: { singular: 'gallon', plural: 'gallons' },
-  gallons: { singular: 'gallon', plural: 'gallons' },
-
-  pinch: { singular: 'pinch', plural: 'pinches' },
-  pinches: { singular: 'pinch', plural: 'pinches' },
-
-  dash: { singular: 'dash', plural: 'dashes' },
-  dashes: { singular: 'dash', plural: 'dashes' },
-
-  clove: { singular: 'clove', plural: 'cloves' },
-  cloves: { singular: 'clove', plural: 'cloves' },
-
-  slice: { singular: 'slice', plural: 'slices' },
-  slices: { singular: 'slice', plural: 'slices' },
-
-  piece: { singular: 'piece', plural: 'pieces' },
-  pieces: { singular: 'piece', plural: 'pieces' },
-
-  sprig: { singular: 'sprig', plural: 'sprigs' },
-  sprigs: { singular: 'sprig', plural: 'sprigs' },
-
-  stalk: { singular: 'stalk', plural: 'stalks' },
-  stalks: { singular: 'stalk', plural: 'stalks' },
-
-  can: { singular: 'can', plural: 'cans' },
-  cans: { singular: 'can', plural: 'cans' },
-
-  pkg: { singular: 'package', plural: 'packages' },
-  pkgs: { singular: 'package', plural: 'packages' },
-  package: { singular: 'package', plural: 'packages' },
-  packages: { singular: 'package', plural: 'packages' },
-
-  bunch: { singular: 'bunch', plural: 'bunches' },
-  bunches: { singular: 'bunch', plural: 'bunches' },
-
-  head: { singular: 'head', plural: 'heads' },
-  heads: { singular: 'head', plural: 'heads' },
-};
+for (const [singular, pluralOverride, aliases] of UNIT_DEFINITIONS) {
+  const plural = pluralOverride || `${singular}s`;
+  const entry = { singular, plural };
+  UNIT_EXPANSIONS[singular] = entry;
+  UNIT_EXPANSIONS[plural] = entry;
+  for (const alias of aliases) {
+    UNIT_EXPANSIONS[alias] = entry;
+  }
+}
 
 function formatUnitForVoice(unit, quantity) {
   if (!unit) return '';
@@ -224,6 +168,16 @@ function expandTextForSpeech(text) {
   result = result.replace(/\b(\d+(?:\.\d+)?)\s*(?:hr|hrs|hours?)\.?\b/gi, (_match, num) => {
     return parseFloat(num) <= 1 ? `${num} hour` : `${num} hours`;
   });
+
+  // 3. Expand temperatures for natural TTS (e.g. "350 degrees F (176 C)" -> "350 degrees Fahrenheit (176 Celsius)")
+  result = result.replace(/\b(\d+(?:\.\d+)?)\s*°\s*F\b/gi, '$1 degrees Fahrenheit');
+  result = result.replace(/\b(\d+(?:\.\d+)?)\s*°\s*C\b/gi, '$1 degrees Celsius');
+  result = result.replace(/\b(\d+(?:\.\d+)?)\s*(?:degrees?|deg\.?)\s*F\b/gi, '$1 degrees Fahrenheit');
+  result = result.replace(/\b(\d+(?:\.\d+)?)\s*(?:degrees?|deg\.?)\s*C\b/gi, '$1 degrees Celsius');
+  result = result.replace(/\b(\d+(?:\.\d+)?)\s*°\b/g, '$1 degrees');
+  result = result.replace(/\(\s*(\d+(?:\.\d+)?)\s*C\s*\)/gi, '($1 Celsius)');
+  result = result.replace(/\b([3-9]\d|\d{3,})\s*F\b(?!\w)/gi, '$1 Fahrenheit');
+  result = result.replace(/\b([5-9]\d|\d{3,})\s*C\b(?!\w)/gi, '$1 Celsius');
 
   return result;
 }
@@ -488,16 +442,39 @@ function cleanRecipeDescription(text) {
 
 function parseRecipeFromSchema(jsonLd, sourceUrl) {
   let recipeObj = jsonLd;
-  if (recipeObj && recipeObj['@graph'] && Array.isArray(recipeObj['@graph'])) {
-    recipeObj = recipeObj['@graph'].find(
-      item => item['@type'] === 'Recipe' || (Array.isArray(item['@type']) && item['@type'].includes('Recipe'))
-    );
-  }
-  if (Array.isArray(recipeObj)) {
-    recipeObj = recipeObj.find(
-      item => item['@type'] === 'Recipe' || (Array.isArray(item['@type']) && item['@type'].includes('Recipe'))
-    );
-  }
+
+  const isRecipeType = (t) => {
+    if (!t) return false;
+    if (typeof t === 'string') {
+      const lower = t.toLowerCase();
+      return lower === 'recipe' || lower.endsWith('/recipe') || lower.endsWith(':recipe');
+    }
+    if (Array.isArray(t)) {
+      return t.some(isRecipeType);
+    }
+    return false;
+  };
+
+  const findRecipe = (node) => {
+    if (!node || typeof node !== 'object') return null;
+    if (isRecipeType(node['@type'])) return node;
+    if (Array.isArray(node['@graph'])) {
+      for (const item of node['@graph']) {
+        const found = findRecipe(item);
+        if (found) return found;
+      }
+    }
+    if (Array.isArray(node)) {
+      for (const item of node) {
+        const found = findRecipe(item);
+        if (found) return found;
+      }
+    }
+    return null;
+  };
+
+  recipeObj = findRecipe(recipeObj);
+
   if (!recipeObj) {
     throw new Error('Valid Schema.org Recipe not found');
   }
@@ -529,8 +506,8 @@ function parseRecipeFromSchema(jsonLd, sourceUrl) {
       const text = cleanText(item);
       if (text) steps.push({ id: steps.length + 1, instruction: text });
     } else if (item && typeof item === 'object') {
-      if (item['@type'] === 'HowToStep' || item.text) {
-        const text = cleanText(item.text || item.description || '');
+      if (item['@type'] === 'HowToStep' || item.text || item.description || item.name) {
+        const text = cleanText(item.text || item.description || item.name || '');
         if (text) steps.push({ id: steps.length + 1, instruction: text });
       } else if (item['@type'] === 'HowToSection' && Array.isArray(item.itemListElement)) {
         item.itemListElement.forEach(processItem);
@@ -568,34 +545,64 @@ function parseRecipeFromSchema(jsonLd, sourceUrl) {
 }
 
 function extractRecipeFromHtml(html, sourceUrl) {
-  const jsonLdRegex = /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
+  const jsonLdRegex = /<script\b(?=[^>]*\btype=["']application\/ld\+json(?:;[^"']*)?["'])[^>]*>([\s\S]*?)<\/script>/gi;
   let match;
   while ((match = jsonLdRegex.exec(html)) !== null) {
     try {
-      const parsed = JSON.parse(match[1]);
+      const rawContent = match[1]
+        .replace(/<!\[CDATA\[|\]\]>/g, '')
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .replace(/^\s*\/\/.*$/gm, '')
+        .replace(/<!--[\s\S]*?-->/g, '')
+        .trim();
+
+      let parsed;
+      try {
+        parsed = JSON.parse(rawContent);
+      } catch {
+        parsed = JSON.parse(cleanText(rawContent));
+      }
       return parseRecipeFromSchema(parsed, sourceUrl);
-    } catch {}
+    } catch { }
   }
+
+  // Fallback: If no valid JSON-LD script found, attempt plain-text extraction from HTML body
+  const strippedText = html
+    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
+    .replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, '')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|div|li|h1|h2|h3|h4|h5|h6|tr)>/gi, '\n')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/\r\n|\r/g, '\n');
+
+  try {
+    const fallbackRecipe = parseRecipeFromPlainText(strippedText, sourceUrl);
+    if (fallbackRecipe && fallbackRecipe.steps.length > 0) {
+      return fallbackRecipe;
+    }
+  } catch { }
+
   throw new Error('No schema.org/Recipe JSON-LD script found in HTML');
 }
 
-function parseRecipeFromPlainText(rawText) {
+function parseRecipeFromPlainText(rawText, sourceUrl) {
   const text = (rawText || '').trim();
   if (!text) return null;
 
   if (text.startsWith('{') || text.includes('"@type"') || text.includes('<script') || text.includes('<html')) {
     try {
       if (text.startsWith('{')) {
-        return parseRecipeFromSchema(JSON.parse(text), 'Pasted JSON-LD');
+        return parseRecipeFromSchema(JSON.parse(text), sourceUrl || 'Pasted JSON-LD');
       }
-      return extractRecipeFromHtml(text, 'Pasted HTML');
-    } catch {}
+      return extractRecipeFromHtml(text, sourceUrl || 'Pasted HTML');
+    } catch { }
   }
 
   const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
   if (lines.length === 0) return null;
 
-  let title = lines[0].replace(/^#+\s*/, '').replace(/[:*]+$/, '').trim();
+  let title = '';
   let servings = 4;
   const ingredients = [];
   const steps = [];
@@ -605,51 +612,88 @@ function parseRecipeFromPlainText(rawText) {
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
-    const lower = line.toLowerCase();
 
-    const servingsMatch = lower.match(/(?:yield|servings?|serves)\s*[:=-]?\s*(\d+)/i);
+    // Jina AI Reader metadata headers:
+    if (/^title:\s*/i.test(line)) {
+      title = line.replace(/^title:\s*/i, '').trim();
+      continue;
+    }
+    if (/^(url source|markdown content|published time|author|description):\s*/i.test(line)) {
+      continue;
+    }
+    if (/^\[(?:jump to recipe|print recipe|skip to content)[^\]]*\]/i.test(line)) {
+      continue;
+    }
+
+    const servingsMatch = line.match(/(?:yield|servings?|serves)\s*[:=-]?\s*(\d+)/i);
     if (servingsMatch) {
       servings = parseInt(servingsMatch[1], 10) || 4;
       continue;
     }
 
-    if (/^(?:ingredients|for the [a-z0-9\s]+|what you need|shopping list)[:\s]*$/i.test(line) || /^#{1,3}\s*ingredients/i.test(line)) {
+    const cleanHeading = line.replace(/^[#*_~`\s]+|[#*_~`:\s]+$/g, '').trim().toLowerCase();
+
+    // Section detection: Ingredients
+    if (/^(ingredients?|what you('ll)? need|shopping list|for the [a-z0-9\s]+)$/i.test(cleanHeading) || /ingredients?$/i.test(cleanHeading)) {
       mode = 'ingredients';
       continue;
     }
-    if (/^(?:directions|instructions|steps|method|preparation|how to make it)[:\s]*$/i.test(line) || /^#{1,3}\s*(?:directions|instructions|steps|method)/i.test(line)) {
+
+    // Section detection: Instructions / Steps
+    if (/^(instructions?|directions?|method|steps?|preparation|how to make(?: it)?|step[- ]by[- ]step(?: instructions)?)$/i.test(cleanHeading) ||
+      /^(instructions?|directions?|method)/i.test(cleanHeading) ||
+      /how to make/i.test(cleanHeading)) {
       mode = 'steps';
       continue;
     }
 
-    if (mode === 'ingredients') {
-      if (isIngredientHeader(line)) {
-        currentGroup = formatGroupTitle(line);
+    if (mode === 'steps') {
+      // Check for section terminators
+      if (/^(nutrition(?: facts)?|notes?|tips?|chef'?s? tips?|equipment|storage|faqs?|frequently asked questions|reviews?|comments?|leave a (?:reply|comment)|related (?:recipes?|posts?)|you (?:might|may) also like|share this recipe)$/i.test(cleanHeading) ||
+        /^(nutrition facts|leave a reply|related recipes)/i.test(cleanHeading)) {
+        mode = 'done';
         continue;
       }
-      const cleanLine = line.replace(/^[-*•]\s*/, '').trim();
-      if (cleanLine) {
-        const ing = parseIngredient(cleanLine, `ing-${ingredients.length + 1}`);
-        if (currentGroup) ing.group = currentGroup;
-        ingredients.push(ing);
-      }
-    } else if (mode === 'steps') {
-      const cleanStep = line.replace(/^\d+[\.\)]\s*/, '').replace(/^[-*•]\s*/, '').trim();
-      if (cleanStep) {
+
+      // Step instruction line
+      const cleanStep = line
+        .replace(/^\d+[\.\)]\s*/, '')
+        .replace(/^[-*•]\s*/, '')
+        .replace(/^\*{1,2}step\s*\d+[:.]?\*{1,2}\s*/i, '')
+        .replace(/^step\s*\d+[:.]?\s*/i, '')
+        .trim();
+
+      if (cleanStep && !cleanStep.startsWith('![') && !cleanStep.startsWith('http') && cleanStep.length > 2) {
         steps.push({
           id: steps.length + 1,
           instruction: cleanStep
         });
       }
+    } else if (mode === 'ingredients') {
+      if (isIngredientHeader(line)) {
+        currentGroup = formatGroupTitle(line);
+        continue;
+      }
+      const cleanLine = line
+        .replace(/^[-*•]\s*/, '')
+        .replace(/^\[\s*\]\s*/, '')
+        .trim();
+
+      if (cleanLine && !cleanLine.startsWith('![') && !cleanLine.startsWith('http') && cleanLine.length > 1) {
+        const ing = parseIngredient(cleanLine, `ing-${ingredients.length + 1}`);
+        if (currentGroup) ing.group = currentGroup;
+        ingredients.push(ing);
+      }
     } else {
       if (/^\d+[\.\)]\s+[a-zA-Z]/.test(line)) {
         mode = 'steps';
-        steps.push({ id: steps.length + 1, instruction: line.replace(/^\d+[\.\)]\s*/, '').trim() });
+        const cleanStep = line.replace(/^\d+[\.\)]\s*/, '').trim();
+        if (cleanStep) steps.push({ id: steps.length + 1, instruction: cleanStep });
       } else if (/^[-*•]\s+/.test(line) || /^(\d+[/\d\s]*\s*(?:cup|tsp|tbsp|oz|g|lb|clove|pinch))/i.test(line)) {
         mode = 'ingredients';
         const cleanLine = line.replace(/^[-*•]\s*/, '').trim();
         ingredients.push(parseIngredient(cleanLine, `ing-${ingredients.length + 1}`));
-      } else if (i === 0 && line.length < 80) {
+      } else if (!title && line.length < 90 && !line.startsWith('!') && !line.startsWith('http')) {
         title = line.replace(/^#+\s*/, '').trim();
       }
     }
@@ -662,12 +706,17 @@ function parseRecipeFromPlainText(rawText) {
   return {
     id: `recipe-${Date.now()}`,
     title: title || 'Custom Recipe',
-    description: 'Pasted custom recipe',
+    description: '',
+    url: sourceUrl || 'Custom Recipe',
     originalServings: servings,
     currentServings: servings,
     scaleFactor: 1.0,
     ingredients,
-    steps
+    steps,
+    prepTimeMinutes: null,
+    cookTimeMinutes: null,
+    totalTimeMinutes: null,
+    source: sourceUrl ? (typeof URL !== 'undefined' ? new URL(sourceUrl, 'https://example.com').hostname : 'Recipe Reader') : 'Recipe Reader'
   };
 }
 
@@ -719,24 +768,6 @@ class WebAudioEffects {
     }
     return this.ctx;
   }
-  playChime() {
-    try {
-      const ctx = this.getContext();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(587.33, now);
-      osc.frequency.exponentialRampToValueAtTime(880, now + 0.15);
-      gain.gain.setValueAtTime(0.15, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.4);
-    } catch {}
-  }
   playClick() {
     try {
       const ctx = this.getContext();
@@ -753,7 +784,7 @@ class WebAudioEffects {
       gain.connect(ctx.destination);
       osc.start(now);
       osc.stop(now + 0.05);
-    } catch {}
+    } catch { }
   }
   playAlarm() {
     const ctx = this.getContext();
@@ -877,7 +908,7 @@ class WebAudioEffects {
       osc2.stop(stopTime);
       vibrato.stop(stopTime);
       noiseSource.stop(stopTime);
-    } catch {}
+    } catch { }
   }
 
   playChirp() {
@@ -921,7 +952,7 @@ class WebAudioEffects {
       trill.start(now);
       osc.stop(now + 0.25);
       trill.stop(now + 0.25);
-    } catch {}
+    } catch { }
   }
 
   playPurr() {
@@ -987,7 +1018,7 @@ class WebAudioEffects {
       f1.stop(stopTime);
       f2.stop(stopTime);
       flutter.stop(stopTime);
-    } catch {}
+    } catch { }
   }
 }
 
@@ -1111,9 +1142,9 @@ function parseVoiceCommand(text) {
   const isSetTimerCommand =
     !isExcludedTimerPhrase &&
     (/^(?:please\s+)?(?:set|start|create|begin|new)\s+(?:a\s+|the\s+)?(?:([a-z0-9\s]+?)\s+)?timer\b/i.test(clean) ||
-     /^(?:please\s+)?(?:set|start)\s+(?:a\s+|the\s+)?(.+?)\s+timer$/i.test(clean) ||
-     /^(?:please\s+)?(?:([a-z0-9\s]+?)\s+)?timer\s+(?:for\s+)?(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|half|quarter)/i.test(clean) ||
-     /^(?:please\s+)?(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|half|quarter)\s+(?:minute|min|hour|second|sec)s?\s+timer$/i.test(clean));
+      /^(?:please\s+)?(?:set|start)\s+(?:a\s+|the\s+)?(.+?)\s+timer$/i.test(clean) ||
+      /^(?:please\s+)?(?:([a-z0-9\s]+?)\s+)?timer\s+(?:for\s+)?(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|half|quarter)/i.test(clean) ||
+      /^(?:please\s+)?(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|half|quarter)\s+(?:minute|min|hour|second|sec)s?\s+timer$/i.test(clean));
 
   if (isSetTimerCommand) {
     const durationSeconds = parseDurationSeconds(clean);
@@ -1153,15 +1184,15 @@ function parseVoiceCommand(text) {
   }
 
   if (
-    /^(next|next\s+step|continue|done|finished|what(?:'?s|\s+is)\s+next|move\s+on|proceed|start|start\s+recipe|start\s+cooking|begin|begin\s+recipe|begin\s+cooking|let'?s\s+(?:cook|start|begin))$/i.test(clean) ||
-    /\b(next\s+step|what(?:'?s|\s+is)\s+next|start\s+recipe|start\s+cooking|begin\s+recipe)\b/i.test(clean)
+    /^(next|next\s+(?:steps?|up|one|please)|go\s+next|continue|done|finished|what(?:'?s|\s+is)\s+next|move\s+on|proceed|start|start\s+recipe|start\s+cooking|begin|begin\s+recipe|begin\s+cooking|let'?s\s+(?:cook|start|begin))$/i.test(clean) ||
+    /\b(next\s+(?:steps?|up|one)|what(?:'?s|\s+is)\s+next|start\s+recipe|start\s+cooking|begin\s+recipe)\b/i.test(clean)
   ) {
     return { action: 'NEXT_STEP', rawTranscript: text };
   }
-  if (/^(back|previous|previous\s+step|go\s+back)$/i.test(clean) || /\b(previous\s+step|go\s+back)\b/i.test(clean)) {
+  if (/^(back|previous|previous\s+step|go\s+back|last\s+step)$/i.test(clean) || /\b(previous\s+step|go\s+back)\b/i.test(clean)) {
     return { action: 'PREVIOUS_STEP', rawTranscript: text };
   }
-  if (/^(repeat|repeat\s+step|say\s+that?\s+again|say\s+again|what\s+was\s+that|again)$/i.test(clean) || /\b(repeat\s+step|say\s+again)\b/i.test(clean)) {
+  if (/^(repeat|repeat\s+step|say\s+that?\s+again|say\s+again|what\s+was\s+that|again|one\s+more\s+time)$/i.test(clean) || /\b(repeat\s+step|say\s+again)\b/i.test(clean)) {
     return { action: 'REPEAT_STEP', rawTranscript: text };
   }
 
@@ -1195,17 +1226,31 @@ class SpeechManager {
     this.currentSpokenText = '';
     this.audioContext = null;
     this.currentElevenSource = null;
+    this.elevenAbortController = null;
+    this.currentUtterance = null;
+    this.chunkTimer = null;
+    this.speechSessionId = 0;
     this.loadSettings();
   }
 
   loadSettings() {
     this.elevenKey = localStorage.getItem('souschef_eleven_key') || '';
-    this.elevenVoiceId = localStorage.getItem('souschef_eleven_voice') || '21m00Tcm4TlvDq8ikWAM';
+    this.elevenVoiceId = 'EXAVITQu4vr4xnSDxMaL'; // Default: Bella (Expressive, Warm)
     this.elevenModelId = 'eleven_turbo_v2_5';
+    this.provider = localStorage.getItem('souschef_voice_provider') || (this.elevenKey ? 'elevenlabs' : 'browser');
   }
 
   get isElevenLabsActive() {
-    return Boolean(this.elevenKey && this.elevenKey.trim().length > 10);
+    return this.provider === 'elevenlabs' && Boolean(this.elevenKey && this.elevenKey.trim().length > 10);
+  }
+
+  setProvider(provider) {
+    if (provider === 'elevenlabs' && (!this.elevenKey || this.elevenKey.trim().length <= 10)) {
+      return false;
+    }
+    this.provider = provider === 'elevenlabs' ? 'elevenlabs' : 'browser';
+    localStorage.setItem('souschef_voice_provider', this.provider);
+    return true;
   }
 
   async speak(text, onEnd) {
@@ -1215,14 +1260,19 @@ class SpeechManager {
     }
 
     this.stop();
+    const sessionId = this.speechSessionId;
     this.currentSpokenText = text.toLowerCase();
 
     // 1. Try ElevenLabs streaming if API key is configured
     if (this.isElevenLabsActive) {
       try {
-        await this.speakElevenLabs(text, onEnd);
+        await this.speakElevenLabs(text, onEnd, sessionId);
         return;
       } catch (err) {
+        // If stopped/interrupted while fetching or decoding, do NOT fall back to browser voice
+        if (sessionId !== this.speechSessionId || err?.name === 'AbortError') {
+          return;
+        }
         console.warn('ElevenLabs speech failed, falling back to browser voice:', err);
         if (window.app?.recordAudit) {
           window.app.recordAudit(`⚠️ ElevenLabs failed (${err.message}). Using browser speech fallback.`);
@@ -1231,11 +1281,13 @@ class SpeechManager {
       }
     }
 
+    if (sessionId !== this.speechSessionId) return;
+
     // 2. Default / Fallback: Browser built-in SpeechSynthesis
-    this.speakBrowser(text, onEnd);
+    this.speakBrowser(text, onEnd, sessionId);
   }
 
-  async speakElevenLabs(text, onEnd) {
+  async speakElevenLabs(text, onEnd, sessionId) {
     this.isSpeaking = true;
     const indicator = document.getElementById('speechStatusIndicator');
     if (indicator) indicator.style.display = 'inline-flex';
@@ -1247,9 +1299,14 @@ class SpeechManager {
     if (this.audioContext.state === 'suspended') {
       await this.audioContext.resume();
     }
+    if (sessionId !== this.speechSessionId) return;
+
+    const controller = new AbortController();
+    this.elevenAbortController = controller;
 
     const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${this.elevenVoiceId}/stream`, {
       method: 'POST',
+      signal: controller.signal,
       headers: {
         'xi-api-key': this.elevenKey.trim(),
         'Content-Type': 'application/json'
@@ -1264,31 +1321,45 @@ class SpeechManager {
       })
     });
 
+    if (sessionId !== this.speechSessionId) return;
+
     if (!response.ok) {
       let errMsg = `HTTP ${response.status}`;
       try {
         const errJson = await response.json();
         if (errJson.detail?.message) errMsg = errJson.detail.message;
-      } catch {}
+      } catch { }
       throw new Error(`ElevenLabs API: ${errMsg}`);
     }
 
     const arrayBuffer = await response.arrayBuffer();
+    if (sessionId !== this.speechSessionId) return;
+
     const audioBuffer = await this.audioContext.decodeAudioData(arrayBuffer);
+    if (sessionId !== this.speechSessionId) return;
 
     return new Promise((resolve) => {
+      if (sessionId !== this.speechSessionId) {
+        resolve();
+        return;
+      }
       const source = this.audioContext.createBufferSource();
       source.buffer = audioBuffer;
       source.connect(this.audioContext.destination);
       this.currentElevenSource = source;
 
       source.onended = () => {
+        if (sessionId !== this.speechSessionId) {
+          resolve();
+          return;
+        }
         this.isSpeaking = false;
         this.currentElevenSource = null;
+        this.elevenAbortController = null;
         this.echoDecayUntil = Date.now() + 850;
         if (indicator) indicator.style.display = 'none';
         setTimeout(() => {
-          if (!this.isSpeaking) {
+          if (sessionId === this.speechSessionId && !this.isSpeaking) {
             this.currentSpokenText = '';
           }
         }, 900);
@@ -1300,44 +1371,96 @@ class SpeechManager {
     });
   }
 
-  speakBrowser(text, onEnd) {
+  speakBrowser(text, onEnd, sessionId) {
     if (!this.synth) {
       if (onEnd) onEnd();
       return;
     }
 
+    // Clear any wedged paused state on macOS Chrome/Safari before speaking
+    try {
+      if (this.synth.paused) this.synth.resume();
+    } catch { }
+
     const utterance = new SpeechSynthesisUtterance(text);
+    this.currentUtterance = utterance;
     utterance.rate = 1.0;
     utterance.pitch = 1.0;
+    // Split into sentences so long steps don't hit Chrome's ~15s TTS cutoff
+    // and brief pauses between sentences give the mic clean windows to hear "stop".
+    const chunks = text
+      .split(/(?<=[.!?])\s+/)
+      .map(s => s.trim())
+      .filter(Boolean);
 
     // Pick a natural English voice if available
+    if (chunks.length === 0) {
+      if (onEnd) onEnd();
+      return;
+    }
+
     const voices = this.synth.getVoices();
     const naturalVoice = voices.find(v => v.lang.startsWith('en') && (v.name.includes('Natural') || v.name.includes('Google') || v.name.includes('Samantha')));
     if (naturalVoice) utterance.voice = naturalVoice;
 
+    this.isSpeaking = true;
+    const indicator = document.getElementById('speechStatusIndicator');
+    if (indicator) indicator.style.display = 'inline-flex';
+
     utterance.onstart = () => {
+    const speakChunk = (index) => {
+      if (sessionId !== this.speechSessionId) return;
       this.isSpeaking = true;
-      const indicator = document.getElementById('speechStatusIndicator');
       if (indicator) indicator.style.display = 'inline-flex';
     };
 
     utterance.onend = () => {
+      if (sessionId !== this.speechSessionId) return;
       this.isSpeaking = false;
+      this.currentUtterance = null;
       this.echoDecayUntil = Date.now() + 850;
-      const indicator = document.getElementById('speechStatusIndicator');
       if (indicator) indicator.style.display = 'none';
       setTimeout(() => {
-        if (!this.isSpeaking) {
+        if (sessionId === this.speechSessionId && !this.isSpeaking) {
           this.currentSpokenText = '';
+      const utterance = new SpeechSynthesisUtterance(chunks[index]);
+      this.currentUtterance = utterance;
+      utterance.rate = 1.0;
+      utterance.pitch = 1.0;
+      if (naturalVoice) utterance.voice = naturalVoice;
+
+      utterance.onstart = () => {
+        if (sessionId !== this.speechSessionId) return;
+        this.isSpeaking = true;
+        if (indicator) indicator.style.display = 'inline-flex';
+      };
+
+      utterance.onend = () => {
+        if (sessionId !== this.speechSessionId) return;
+        if (index + 1 < chunks.length) {
+          this.chunkTimer = setTimeout(() => speakChunk(index + 1), 220);
+          return;
         }
       }, 900);
       if (onEnd) onEnd();
     };
+        this.isSpeaking = false;
+        this.currentUtterance = null;
+        this.echoDecayUntil = Date.now() + 850;
+        if (indicator) indicator.style.display = 'none';
+        setTimeout(() => {
+          if (sessionId === this.speechSessionId && !this.isSpeaking) {
+            this.currentSpokenText = '';
+          }
+        }, 900);
+        if (onEnd) onEnd();
+      };
 
     utterance.onerror = (e) => {
+      if (sessionId !== this.speechSessionId) return;
       this.isSpeaking = false;
-      this.echoDecayUntil = Date.now() + 1000;
-      const indicator = document.getElementById('speechStatusIndicator');
+      this.currentUtterance = null;
+      this.echoDecayUntil = Date.now() + 300;
       if (indicator) indicator.style.display = 'none';
       if (e.error !== 'interrupted' && e.error !== 'canceled') {
         console.error('TTS error:', e);
@@ -1345,32 +1468,67 @@ class SpeechManager {
       if (onEnd && e.error !== 'interrupted' && e.error !== 'canceled') {
         onEnd();
       }
+      utterance.onerror = (e) => {
+        if (sessionId !== this.speechSessionId) return;
+        this.isSpeaking = false;
+        this.currentUtterance = null;
+        this.echoDecayUntil = Date.now() + 300;
+        if (indicator) indicator.style.display = 'none';
+        if (e.error !== 'interrupted' && e.error !== 'canceled') {
+          console.error('TTS error:', e);
+        }
+        if (onEnd && e.error !== 'interrupted' && e.error !== 'canceled') {
+          onEnd();
+        }
+      };
+
+      this.synth.speak(utterance);
     };
 
     this.synth.speak(utterance);
+    speakChunk(0);
   }
 
   stop() {
+    this.speechSessionId += 1;
+    clearTimeout(this.chunkTimer);
+    this.chunkTimer = null;
     this.isSpeaking = false;
-    this.echoDecayUntil = Date.now() + 1200;
+    this.echoDecayUntil = Date.now() + 250;
     this.currentSpokenText = '';
     const indicator = document.getElementById('speechStatusIndicator');
     if (indicator) indicator.style.display = 'none';
 
+    // Abort any in-flight ElevenLabs audio fetch
+    if (this.elevenAbortController) {
+      try {
+        this.elevenAbortController.abort();
+      } catch { }
+      this.elevenAbortController = null;
+    }
+
     // Stop active ElevenLabs Web Audio playback
     if (this.currentElevenSource) {
       try {
-        this.currentElevenSource.stop();
-      } catch {}
+        this.currentElevenSource.onended = null;
+        this.currentElevenSource.stop(0);
+        this.currentElevenSource.disconnect();
+      } catch { }
       this.currentElevenSource = null;
     }
 
-    // Stop active browser SpeechSynthesis
+    // Stop active browser SpeechSynthesis (avoid pause() before cancel(), which wedges macOS Chrome)
     if (this.synth) {
+      if (this.currentUtterance) {
+        this.currentUtterance.onstart = null;
+        this.currentUtterance.onend = null;
+        this.currentUtterance.onerror = null;
+        this.currentUtterance = null;
+      }
       try {
-        this.synth.pause();
-      } catch {}
-      this.synth.cancel();
+        if (this.synth.paused) this.synth.resume();
+        this.synth.cancel();
+      } catch { }
     }
   }
 }
@@ -1382,7 +1540,6 @@ class VoiceSettingsModalManager {
     this.app = app;
     this.modal = document.getElementById('voiceSettingsModal');
     this.apiKeyInput = document.getElementById('inputElevenApiKey');
-    this.voiceSelect = document.getElementById('selectElevenVoice');
     this.toggleVisBtn = document.getElementById('btnToggleApiKeyVis');
     this.fetchBtn = document.getElementById('btnFetchVoices');
     this.statusTitle = document.getElementById('modalVoiceStatusTitle');
@@ -1390,7 +1547,8 @@ class VoiceSettingsModalManager {
     this.modalDot = document.getElementById('modalVoiceDot');
     this.statusCard = document.getElementById('voiceStatusCard');
     this.headerDot = document.getElementById('headerVoiceDot');
-    this.headerLabel = document.getElementById('voiceProviderLabel');
+    this.btnDefault = document.getElementById('btnVoiceDefault');
+    this.btnEleven = document.getElementById('btnVoiceEleven');
 
     this.init();
   }
@@ -1401,6 +1559,26 @@ class VoiceSettingsModalManager {
     const saveBtn = document.getElementById('btnSaveVoiceSettings');
     const clearBtn = document.getElementById('btnClearElevenKey');
     const testBtn = document.getElementById('btnTestVoice');
+
+    if (this.btnDefault) {
+      this.btnDefault.addEventListener('click', () => {
+        this.speech.setProvider('browser');
+        this.updateUi();
+        this.app?.recordAudit('🎙️ Switched to default browser voice.');
+      });
+    }
+
+    if (this.btnEleven) {
+      this.btnEleven.addEventListener('click', () => {
+        if (!this.speech.elevenKey || this.speech.elevenKey.trim().length <= 10) {
+          this.open();
+        } else {
+          this.speech.setProvider('elevenlabs');
+          this.updateUi();
+          this.app?.recordAudit('🎙️ Switched to ElevenLabs voice: Bella.');
+        }
+      });
+    }
 
     if (openBtn) openBtn.addEventListener('click', () => this.open());
     if (closeBtn) closeBtn.addEventListener('click', () => this.close());
@@ -1427,7 +1605,7 @@ class VoiceSettingsModalManager {
     if (this.fetchBtn) {
       this.fetchBtn.addEventListener('click', () => {
         const key = (this.apiKeyInput?.value || '').trim();
-        if (key) this.fetchAccountVoices(key);
+        if (key) this.verifyApiKey(key);
       });
     }
 
@@ -1436,7 +1614,7 @@ class VoiceSettingsModalManager {
         if (e.key === 'Enter') {
           e.preventDefault();
           const key = (this.apiKeyInput?.value || '').trim();
-          if (key) this.fetchAccountVoices(key);
+          if (key) this.verifyApiKey(key);
         }
       });
     }
@@ -1445,43 +1623,22 @@ class VoiceSettingsModalManager {
     if (clearBtn) clearBtn.addEventListener('click', () => this.clear());
     if (testBtn) testBtn.addEventListener('click', () => this.testVoice());
 
-    if (this.voiceSelect) {
-      this.voiceSelect.addEventListener('change', () => {
-        const opt = this.voiceSelect.options[this.voiceSelect.selectedIndex];
-        const category = opt?.dataset?.category;
-        if (category && category !== 'premade') {
-          if (this.statusTitle) this.statusTitle.textContent = 'Paid API Voice Selected';
-          if (this.statusSub) this.statusSub.textContent = '⚠️ Community/library voices require a paid ElevenLabs tier. On the Free Tier, select a "Free Tier ✓" voice like Rachel or Adam.';
-        } else {
-          const voiceName = opt?.text?.split('(')[0]?.trim() || 'Rachel';
-          if (this.statusTitle) this.statusTitle.textContent = 'Voice Selected';
-          if (this.statusSub) this.statusSub.textContent = `Ready to use ${voiceName} (Free Tier compatible).`;
-          if (this.statusCard) this.statusCard.classList.remove('error');
-        }
-      });
-    }
-
     this.updateUi();
-
-    // Auto-load account voices on startup if key is already saved in localStorage
-    if (this.speech.isElevenLabsActive) {
-      this.fetchAccountVoices(this.speech.elevenKey);
-    }
   }
 
-  async fetchAccountVoices(keyToUse) {
+  async verifyApiKey(keyToUse) {
     const key = (keyToUse || this.apiKeyInput?.value || this.speech.elevenKey || '').trim();
-    if (!key) return;
+    if (!key) return false;
 
     if (this.statusTitle) this.statusTitle.textContent = 'Connecting to ElevenLabs...';
-    if (this.statusSub) this.statusSub.textContent = 'Verifying API key & loading your account voices...';
+    if (this.statusSub) this.statusSub.textContent = 'Verifying API key...';
     if (this.fetchBtn) {
       this.fetchBtn.disabled = true;
       this.fetchBtn.textContent = 'Checking...';
     }
 
     try {
-      const res = await fetch('https://api.elevenlabs.io/v1/voices', {
+      const res = await fetch('https://api.elevenlabs.io/v1/user', {
         headers: { 'xi-api-key': key }
       });
 
@@ -1490,59 +1647,17 @@ class VoiceSettingsModalManager {
         try {
           const errData = await res.json();
           if (errData.detail?.message) errMsg = errData.detail.message;
-        } catch {}
+        } catch { }
         throw new Error(errMsg);
       }
 
-      const data = await res.json();
-      const voices = data.voices || [];
-
-      if (voices.length > 0 && this.voiceSelect) {
-        const currentSelected = this.voiceSelect.value || this.speech.elevenVoiceId;
-
-        // Separate into Free-Tier Compatible (Premade) and Library/Community voices
-        const premade = voices.filter(v => v.category === 'premade' || !v.category);
-        const others = voices.filter(v => v.category && v.category !== 'premade');
-
-        let html = '';
-        if (premade.length > 0) {
-          html += `<optgroup label="✨ Free Tier Compatible (Premade Voices)">`;
-          html += premade.map(v => `<option value="${v.voice_id}" data-category="premade">${v.name} (Free Tier ✓)</option>`).join('');
-          html += `</optgroup>`;
-        }
-
-        if (others.length > 0) {
-          html += `<optgroup label="🔒 Requires Paid Subscription (Library / Community Voices)">`;
-          html += others.map(v => `<option value="${v.voice_id}" data-category="${v.category}">${v.name} (${v.category} - Paid API)</option>`).join('');
-          html += `</optgroup>`;
-        }
-
-        this.voiceSelect.innerHTML = html;
-
-        // Default to Rachel or first premade voice to guarantee Free Tier compatibility
-        const rachel = voices.find(v => v.voice_id === '21m00Tcm4TlvDq8ikWAM');
-        const firstPremade = premade[0];
-        const isSelectedStillValid = voices.some(v => v.voice_id === currentSelected);
-
-        if (isSelectedStillValid && premade.some(v => v.voice_id === currentSelected)) {
-          this.voiceSelect.value = currentSelected;
-        } else if (rachel) {
-          this.voiceSelect.value = rachel.voice_id;
-        } else if (firstPremade) {
-          this.voiceSelect.value = firstPremade.voice_id;
-        } else {
-          this.voiceSelect.value = voices[0].voice_id;
-        }
-      }
-
-      const voiceName = this.voiceSelect?.options[this.voiceSelect.selectedIndex]?.text?.split('(')[0]?.trim() || 'Selected Voice';
       if (this.statusTitle) this.statusTitle.textContent = 'ElevenLabs Connected!';
-      if (this.statusSub) this.statusSub.textContent = `Loaded ${voices.length} voices from your account. Active: ${voiceName}`;
+      if (this.statusSub) this.statusSub.textContent = 'API key verified. Narrator voice set to Bella (Warm & Expressive).';
       if (this.modalDot) this.modalDot.className = 'voice-status-dot active-eleven';
       if (this.statusCard) this.statusCard.classList.remove('error');
       return true;
     } catch (err) {
-      console.warn('ElevenLabs voice fetch failed:', err);
+      console.warn('ElevenLabs key verification failed:', err);
       if (this.statusTitle) this.statusTitle.textContent = 'API Key Rejected';
       if (this.statusSub) this.statusSub.textContent = `${err.message}. Please check your key at elevenlabs.io`;
       if (this.modalDot) this.modalDot.className = 'voice-status-dot has-error';
@@ -1560,14 +1675,13 @@ class VoiceSettingsModalManager {
     if (!this.modal) return;
     this.speech.loadSettings();
     if (this.apiKeyInput) this.apiKeyInput.value = this.speech.elevenKey;
-    if (this.voiceSelect) this.voiceSelect.value = this.speech.elevenVoiceId;
+    const radioBrowser = document.getElementById('radioProviderBrowser');
+    const radioEleven = document.getElementById('radioProviderEleven');
+    if (radioBrowser) radioBrowser.checked = !this.speech.isElevenLabsActive;
+    if (radioEleven) radioEleven.checked = this.speech.isElevenLabsActive;
     this.updateUi();
     this.modal.classList.remove('hidden');
     if (this.apiKeyInput) this.apiKeyInput.focus();
-
-    if (this.speech.isElevenLabsActive) {
-      this.fetchAccountVoices(this.speech.elevenKey);
-    }
   }
 
   close() {
@@ -1577,20 +1691,21 @@ class VoiceSettingsModalManager {
 
   async save() {
     const key = (this.apiKeyInput?.value || '').trim();
-    const voiceId = this.voiceSelect?.value || '21m00Tcm4TlvDq8ikWAM';
+    const radioEleven = document.getElementById('radioProviderEleven');
+    const wantsEleven = radioEleven ? radioEleven.checked : true;
 
     if (key) {
-      // Validate key and fetch voices if needed
-      const isValid = await this.fetchAccountVoices(key);
+      const isValid = await this.verifyApiKey(key);
       if (isValid === false) {
-        // Keep modal open so user sees the rejection message
         return;
       }
       localStorage.setItem('souschef_eleven_key', key);
-      localStorage.setItem('souschef_eleven_voice', voiceId);
+      localStorage.setItem('souschef_eleven_voice', 'EXAVITQu4vr4xnSDxMaL');
+      localStorage.setItem('souschef_voice_provider', wantsEleven ? 'elevenlabs' : 'browser');
     } else {
       localStorage.removeItem('souschef_eleven_key');
       localStorage.removeItem('souschef_eleven_voice');
+      localStorage.setItem('souschef_voice_provider', 'browser');
     }
 
     this.speech.loadSettings();
@@ -1598,20 +1713,21 @@ class VoiceSettingsModalManager {
     this.close();
 
     if (this.speech.isElevenLabsActive) {
-      const voiceName = this.voiceSelect?.options[this.voiceSelect.selectedIndex]?.text?.split('(')[0]?.trim() || 'ElevenLabs';
-      this.app?.recordAudit(`🎙️ Activated ElevenLabs voice: ${voiceName}`);
+      this.app?.recordAudit('🎙️ Activated ElevenLabs voice: Bella');
     } else {
-      this.app?.recordAudit('🎙️ Switched to browser offline voice.');
+      this.app?.recordAudit('🎙️ Switched to default browser voice.');
     }
   }
 
   clear() {
     localStorage.removeItem('souschef_eleven_key');
+    localStorage.removeItem('souschef_eleven_voice');
+    localStorage.setItem('souschef_voice_provider', 'browser');
     if (this.apiKeyInput) this.apiKeyInput.value = '';
     this.speech.loadSettings();
     this.updateUi();
     if (this.statusCard) this.statusCard.classList.remove('error');
-    this.app?.recordAudit('🗑️ ElevenLabs API key removed. Using browser offline voice.');
+    this.app?.recordAudit('🗑️ ElevenLabs API key removed. Using default browser voice.');
   }
 
   async testVoice() {
@@ -1622,23 +1738,21 @@ class VoiceSettingsModalManager {
     }
 
     const key = (this.apiKeyInput?.value || this.speech.elevenKey || '').trim();
-    const voiceId = this.voiceSelect?.value || this.speech.elevenVoiceId;
-    const rawVoiceName = this.voiceSelect?.options[this.voiceSelect.selectedIndex]?.text || 'Rachel';
-    const voiceName = rawVoiceName.split('(')[0].replace(/[^a-zA-Z0-9\s-]/g, '').trim() || 'Rachel';
+    const radioEleven = document.getElementById('radioProviderEleven');
+    const testWithEleven = radioEleven ? radioEleven.checked : Boolean(key);
 
-    if (key) {
+    if (testWithEleven && key) {
       try {
-        if (this.statusTitle) this.statusTitle.textContent = `Testing ElevenLabs (${voiceName})...`;
+        if (this.statusTitle) this.statusTitle.textContent = 'Testing ElevenLabs (Bella)...';
         if (this.statusSub) this.statusSub.textContent = 'Streaming audio from ElevenLabs API...';
 
-        // Update active voice ID temporarily for test
         this.speech.elevenKey = key;
-        this.speech.elevenVoiceId = voiceId;
+        this.speech.elevenVoiceId = 'EXAVITQu4vr4xnSDxMaL';
 
         await this.speech.speakElevenLabs('Ready to cook hands-free.');
 
         if (this.statusTitle) this.statusTitle.textContent = 'ElevenLabs Audio Working!';
-        if (this.statusSub) this.statusSub.textContent = `Successfully played audio using ${voiceName}.`;
+        if (this.statusSub) this.statusSub.textContent = 'Successfully played audio using Bella.';
         if (this.modalDot) this.modalDot.className = 'voice-status-dot active-eleven';
         if (this.statusCard) this.statusCard.classList.remove('error');
       } catch (err) {
@@ -1650,7 +1764,7 @@ class VoiceSettingsModalManager {
         this.speech.speakBrowser('ElevenLabs failed to connect. Falling back to browser speech.');
       }
     } else {
-      this.speech.speakBrowser('Ready to cook hands-free.');
+      this.speech.speakBrowser('Ready to cook hands-free with default browser speech.');
     }
 
     if (testBtn) {
@@ -1661,23 +1775,47 @@ class VoiceSettingsModalManager {
 
   updateUi() {
     const isEleven = this.speech.isElevenLabsActive;
-    const voiceName = this.voiceSelect?.options[this.voiceSelect.selectedIndex]?.text?.split('(')[0]?.trim() || 'Rachel';
+    const hasKey = Boolean(this.speech.elevenKey && this.speech.elevenKey.trim().length > 10);
+
+    if (this.btnDefault) {
+      this.btnDefault.classList.toggle('is-active', !isEleven);
+      this.btnDefault.setAttribute('aria-pressed', (!isEleven).toString());
+    }
+    if (this.btnEleven) {
+      this.btnEleven.classList.toggle('is-active', isEleven);
+      this.btnEleven.setAttribute('aria-pressed', isEleven.toString());
+    }
 
     if (this.headerDot) {
       this.headerDot.classList.toggle('active-eleven', isEleven);
-    }
-    if (this.headerLabel) {
-      this.headerLabel.textContent = isEleven ? `ElevenLabs (${voiceName})` : 'Browser Voice';
     }
 
     if (this.modalDot) {
       this.modalDot.classList.toggle('active-eleven', isEleven);
     }
+
+    const radioBrowser = document.getElementById('radioProviderBrowser');
+    const radioEleven = document.getElementById('radioProviderEleven');
+    if (radioBrowser) radioBrowser.checked = !isEleven;
+    if (radioEleven) radioEleven.checked = isEleven;
+
     if (this.statusTitle) {
-      this.statusTitle.textContent = isEleven ? `ElevenLabs Active (${voiceName})` : 'Browser Voice Active';
+      if (isEleven) {
+        this.statusTitle.textContent = 'ElevenLabs Active (Bella)';
+      } else if (hasKey) {
+        this.statusTitle.textContent = 'Default Voice Active (ElevenLabs standby)';
+      } else {
+        this.statusTitle.textContent = 'Default Browser Voice Active';
+      }
     }
     if (this.statusSub) {
-      this.statusSub.textContent = isEleven ? 'Ultra-realistic streaming voice enabled' : 'Zero-setup offline speech synthesis';
+      if (isEleven) {
+        this.statusSub.textContent = 'Ultra-realistic streaming voice enabled';
+      } else if (hasKey) {
+        this.statusSub.textContent = 'Using default offline browser voice. ElevenLabs key is saved.';
+      } else {
+        this.statusSub.textContent = 'Zero-setup offline speech synthesis';
+      }
     }
   }
 }
@@ -1751,13 +1889,14 @@ class VoiceRecognitionManager {
         this.recognition.onerror = null;
         this.recognition.onend = null;
         this.recognition.abort();
-      } catch {}
+      } catch { }
       this.recognition = null;
     }
 
     const rec = new this.SpeechRec();
     rec.continuous = true;
     rec.interimResults = true;
+    rec.maxAlternatives = 5;
     rec.lang = 'en-US';
 
     rec.onstart = () => {
@@ -1772,6 +1911,8 @@ class VoiceRecognitionManager {
 
     rec.onresult = (event) => {
       this.bumpActivity();
+      const normalize = (s) => (s || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+
       for (let i = event.resultIndex; i < event.results.length; ++i) {
         const item = event.results[i];
         const transcript = item[0].transcript.trim();
@@ -1779,36 +1920,87 @@ class VoiceRecognitionManager {
         const displayEl = document.getElementById('liveTranscriptDisplay');
 
         let intent = parseVoiceCommand(transcript);
+        let matchedTranscript = transcript;
 
-        // If top alternative didn't flag STOP, check other interim alternatives
-        if (intent.action !== 'STOP' && item.length > 1) {
-          for (let a = 1; a < item.length; ++a) {
-            const altIntent = parseVoiceCommand(item[a].transcript);
-            if (altIntent.action === 'STOP') {
-              intent = altIntent;
-              break;
+        // Check runner-up speech hypotheses for STOP first, then any recognized command
+        if (item.length > 1) {
+          if (intent.action !== 'STOP') {
+            for (let a = 1; a < item.length; ++a) {
+              const altText = item[a].transcript.trim();
+              const altIntent = parseVoiceCommand(altText);
+              if (altIntent.action === 'STOP') {
+                intent = altIntent;
+                matchedTranscript = altText;
+                break;
+              }
+            }
+          }
+          if (intent.action === 'UNKNOWN') {
+            for (let a = 1; a < item.length; ++a) {
+              const altText = item[a].transcript.trim();
+              const altIntent = parseVoiceCommand(altText);
+              if (altIntent.action !== 'UNKNOWN') {
+                intent = altIntent;
+                matchedTranscript = altText;
+                break;
+              }
             }
           }
         }
 
-        // 1. High-priority STOP command: interrupts assistant mid-sentence!
+        const now = Date.now();
+        const isAssistantSpeaking = Boolean(
+          this.speechManager && (this.speechManager.isSpeaking || now < this.speechManager.echoDecayUntil)
+        );
+
+        // 1. High-priority STOP command: interrupts assistant mid-sentence (interim OR final)
         if (intent.action === 'STOP') {
-          displayEl.innerText = `🛑 Heard: "${transcript}" [STOP]`;
-          this.lastActionTime = Date.now();
+          if (now - this.lastActionTime < 600 && this.lastActionType === 'STOP') {
+            return;
+          }
+          if (displayEl) displayEl.innerText = `🛑 Heard: "${matchedTranscript}" [STOP]`;
+          this.lastActionTime = now;
           this.lastActionType = 'STOP';
           this.onIntent(intent);
           return;
         }
 
-        // 2. ECHO CANCELLATION: Ignore audio while the computer itself is speaking or echoing
-        if (this.speechManager && (this.speechManager.isSpeaking || Date.now() < this.speechManager.echoDecayUntil)) {
-          console.log(`[Echo Cancellation] Ignored speaker output: "${transcript}"`);
+        // 2. Smart echo cancellation with voice barge-in support:
+        // Allow user commands while the assistant is speaking, unless the phrase is echo from what is being read aloud.
+        if (isAssistantSpeaking) {
+          const spokenNorm = normalize(this.speechManager?.currentSpokenText);
+          const heardNorm = normalize(matchedTranscript);
+          const isEcho =
+            intent.action === 'UNKNOWN' ||
+            (spokenNorm && heardNorm && spokenNorm.includes(heardNorm));
+
+          if (isEcho) {
+            console.log(`[Echo Cancellation] Ignored speaker output: "${transcript}"`);
+            continue;
+          }
+
+          // Allow explicit multi-word navigation barge-ins immediately on interim results,
+          // and all other non-echo commands once finalized.
+          const isExplicitInterimBargeIn = /\b(next\s+(?:steps?|up|one)|previous\s+step|go\s+back|last\s+step|repeat\s+step|say\s+again|one\s+more\s+time)\b/i.test(matchedTranscript);
+          if (!item.isFinal && !isExplicitInterimBargeIn) {
+            if (displayEl) displayEl.innerText = `Listening: "${transcript}..."`;
+            continue;
+          }
+
+          if (now - this.lastActionTime < 1100 && this.lastActionType === intent.action) {
+            console.log(`[Debounce] Ignored duplicate barge-in ${intent.action}`);
+            return;
+          }
+          this.lastActionTime = now;
+          this.lastActionType = intent.action;
+          this.speechManager.stop();
+          if (displayEl) displayEl.innerText = `Heard: "${matchedTranscript}"`;
+          this.onIntent(intent);
           return;
         }
 
-        // 3. COMMAND DEBOUNCE: Prevent rapid multi-firing
+        // 3. Standard command handling when assistant is quiet
         if (item.isFinal) {
-          const now = Date.now();
           if (now - this.lastActionTime < 1100 && this.lastActionType === intent.action) {
             console.log(`[Debounce] Ignored duplicate ${intent.action}`);
             return;
@@ -1816,10 +2008,10 @@ class VoiceRecognitionManager {
           this.lastActionTime = now;
           this.lastActionType = intent.action;
 
-          displayEl.innerText = `Heard: "${transcript}"`;
+          if (displayEl) displayEl.innerText = `Heard: "${matchedTranscript}"`;
           this.onIntent(intent);
         } else {
-          displayEl.innerText = `Listening: "${transcript}..."`;
+          if (displayEl) displayEl.innerText = `Listening: "${transcript}..."`;
         }
       }
     };
@@ -1940,7 +2132,7 @@ class VoiceRecognitionManager {
         this.recognition.onerror = null;
         this.recognition.onend = null;
         this.recognition.abort();
-      } catch {}
+      } catch { }
       this.recognition = null;
     }
     const micStatus = document.getElementById('micStatusText');
@@ -1965,7 +2157,7 @@ class VoiceRecognitionManager {
     if (this.recognition) {
       try {
         this.recognition.stop();
-      } catch {}
+      } catch { }
     }
     this.updateUi();
   }
@@ -2274,7 +2466,7 @@ class RecipeApp {
 
     this.bindEvents();
     if (!this.checkUrlHashForRecipe()) {
-      this.loadSampleRecipe('cookies'); // Preload sample recipe for immediate offline readiness
+      this.loadSampleRecipe();
     }
   }
 
@@ -2317,7 +2509,7 @@ class RecipeApp {
     const nextBtn = document.getElementById('btnNextStep');
     if (nextBtn) {
       nextBtn.addEventListener('click', () => {
-        try { this.soundEffects.playClick(); } catch {}
+        try { this.soundEffects.playClick(); } catch { }
         // Auto-engage voice mode on first user interaction if not listening yet
         if (this.voiceRecognition && !this.voiceRecognition.isListening && window.location.protocol !== 'file:') {
           try {
@@ -2333,7 +2525,7 @@ class RecipeApp {
     const prevBtn = document.getElementById('btnPrevStep');
     if (prevBtn) {
       prevBtn.addEventListener('click', () => {
-        try { this.soundEffects.playClick(); } catch {}
+        try { this.soundEffects.playClick(); } catch { }
         this.previous_step();
       });
     }
@@ -2341,7 +2533,7 @@ class RecipeApp {
     const repeatBtn = document.getElementById('btnRepeatStep');
     if (repeatBtn) {
       repeatBtn.addEventListener('click', () => {
-        try { this.soundEffects.playClick(); } catch {}
+        try { this.soundEffects.playClick(); } catch { }
         this.repeat_step();
       });
     }
@@ -2349,7 +2541,7 @@ class RecipeApp {
     const stopBtn = document.getElementById('btnStopSpeech');
     if (stopBtn) {
       stopBtn.addEventListener('click', () => {
-        try { this.soundEffects.playClick(); } catch {}
+        try { this.soundEffects.playClick(); } catch { }
         this.handleVoiceIntent({ action: 'STOP', rawTranscript: 'Manual Stop Button' });
       });
     }
@@ -2425,7 +2617,7 @@ class RecipeApp {
           diagBox.innerHTML += `• Browser Result: <strong style="color:var(--accent-danger)">${err.name}</strong> - ${err.message}<br/>`;
 
           if (err.name === 'NotAllowedError') {
-            diagBox.innerHTML += `<br/>👉 <strong>HOW TO UNBLOCK:</strong><br/>1. Look at the top of your browser directly to the left of <strong>localhost:3000</strong>.<br/>2. Click the <strong>tune / sliders icon 🔒</strong> in the address bar.<br/>3. Switch <strong>Microphone</strong> from <em>Block</em> to <strong>Allow</strong>.<br/>4. Refresh the page ($⌘+R$).`;
+            diagBox.innerHTML += `<br/>👉 <strong>HOW TO UNBLOCK:</strong><br/>1. Look at the top of your browser directly to the left of <strong>localhost:3000</strong>.<br/>2. Click the <strong>tune / sliders icon 🔒</strong> in the address bar.<br/>3. Switch <strong>Microphone</strong> from <em>Block</em> to <strong>Allow</strong>.<br/>4. Refresh the page (⌘+R).`;
           } else if (err.name === 'NotFoundError') {
             diagBox.innerHTML += `<br/>👉 <strong>HOW TO FIX:</strong> No microphone input device was detected on your machine. Please plug in or select a microphone in macOS System Settings.`;
           }
@@ -2436,12 +2628,20 @@ class RecipeApp {
     // Keyboard shortcuts:
     // 'm' -> toggle mic
     // Space or Escape or 's' -> instantly STOP speech
+    // ArrowRight / ArrowLeft -> next / previous step
     window.addEventListener('keydown', (e) => {
-      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === 'm' || e.key === 'M') {
         toggleMic();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        this.next_step();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        this.previous_step();
       } else if (e.key === ' ' || e.key === 'Escape' || e.key === 's' || e.key === 'S') {
-        if (this.speech && this.speech.isSpeaking) {
+        if (this.speech && (this.speech.isSpeaking || window.speechSynthesis?.speaking || window.speechSynthesis?.pending)) {
           e.preventDefault();
           this.handleVoiceIntent({ action: 'STOP', rawTranscript: 'Keyboard Stop' });
         }
@@ -2483,37 +2683,71 @@ class RecipeApp {
       }
     };
 
-    tabUrl?.addEventListener('click', () => this.switchLoaderTab('url'));
-    tabText?.addEventListener('click', () => this.switchLoaderTab('text'));
+    tabUrl?.addEventListener('click', () => {
+      this.clearLoaderFeedback();
+      this.switchLoaderTab('url');
+    });
+    tabText?.addEventListener('click', () => {
+      this.clearLoaderFeedback();
+      this.switchLoaderTab('text');
+    });
 
     // URL Loading
+    const urlInput = document.getElementById('recipeUrlInput');
     document.getElementById('btnLoadUrl')?.addEventListener('click', () => {
-      const url = document.getElementById('recipeUrlInput')?.value.trim();
-      if (url) this.fetchRecipeFromUrl(url);
+      const url = urlInput?.value.trim();
+      if (!url) {
+        this.showLoaderFeedback('Enter a recipe URL to import.', 'error');
+        urlInput?.focus();
+        return;
+      }
+      this.clearLoaderFeedback();
+      this.fetchRecipeFromUrl(url);
+    });
+    urlInput?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const url = urlInput?.value.trim();
+        if (url) {
+          this.clearLoaderFeedback();
+          this.fetchRecipeFromUrl(url);
+        }
+      }
     });
 
     // Plain Text Recipe Loading
     document.getElementById('btnLoadText')?.addEventListener('click', () => {
       const text = document.getElementById('recipeTextInput')?.value.trim();
       if (!text) {
-        alert('Please paste some recipe text or instructions first.');
+        this.showLoaderFeedback('Paste some recipe text or instructions first.', 'error');
         return;
       }
       try {
         const recipe = parseRecipeFromPlainText(text);
         if (recipe) {
+          this.clearLoaderFeedback();
           this.recordAudit(`Loaded custom recipe: ${recipe.title}`);
           this.loadRecipe(recipe);
         }
       } catch (err) {
-        alert(err.message || 'Could not parse recipe from the pasted text.');
+        this.showLoaderFeedback(err.message || 'Could not parse a recipe from the pasted text.', 'error');
       }
     });
+  }
 
-    document.getElementById('sampleSelect')?.addEventListener('change', (e) => {
-      const val = e.target.value;
-      if (val) this.loadSampleRecipe(val);
-    });
+  showLoaderFeedback(message, type = 'info') {
+    const el = document.getElementById('loaderFeedback');
+    if (!el) return;
+    el.textContent = message;
+    el.className = `loader-feedback is-${type}`;
+    el.hidden = false;
+  }
+
+  clearLoaderFeedback() {
+    const el = document.getElementById('loaderFeedback');
+    if (!el) return;
+    el.textContent = '';
+    el.hidden = true;
   }
 
   showCatBubble(text, durationMs = 2200) {
@@ -2555,14 +2789,16 @@ class RecipeApp {
   next_step() {
     if (!this.recipe) return;
 
-    if (this.status === 'READY' || this.currentStepIndex === -1) {
+    if (this.status === 'READY' || this.status === 'COMPLETED' || this.currentStepIndex === -1) {
+      const wasCompleted = this.status === 'COMPLETED';
       this.currentStepIndex = 0;
       this.status = 'READING_STEP';
-      this.recordAudit(`Started recipe at step 1.`);
+      this.recordAudit(wasCompleted ? `Restarted recipe at step 1.` : `Started recipe at step 1.`);
     } else if (this.currentStepIndex >= this.recipe.steps.length - 1) {
       this.status = 'COMPLETED';
       this.recordAudit(`Finished recipe! All steps completed.`);
-      this.speech.speak('Congratulations! You have completed all steps of the recipe. Enjoy your meal!');
+      this.showCatBubble('Purr-fect! 🎉', 4500);
+      this.speech.speak('Congrats! Enjoy your meal!');
       this.render();
       return;
     } else {
@@ -2571,7 +2807,6 @@ class RecipeApp {
       this.recordAudit(`Advanced to step ${this.currentStepIndex + 1}.`);
     }
 
-    this.soundEffects.playChime();
     this.render();
     this.speakCurrentStep();
   }
@@ -2586,7 +2821,6 @@ class RecipeApp {
     this.currentStepIndex -= 1;
     this.status = 'READING_STEP';
     this.recordAudit(`Moved back to step ${this.currentStepIndex + 1}.`);
-    this.soundEffects.playChime();
     this.render();
     this.speakCurrentStep();
   }
@@ -2599,7 +2833,6 @@ class RecipeApp {
     }
     this.status = 'READING_STEP';
     this.recordAudit(`Repeating step ${this.currentStepIndex + 1}.`);
-    this.soundEffects.playChime();
     this.render();
     this.speakCurrentStep();
   }
@@ -2619,7 +2852,6 @@ class RecipeApp {
     this.currentStepIndex = targetIdx;
     this.status = 'READING_STEP';
     this.recordAudit(`Jumped to step ${stepNumber}.`);
-    this.soundEffects.playChime();
     this.render();
     this.speakCurrentStep();
   }
@@ -2747,7 +2979,7 @@ class RecipeApp {
 
     // Header & Meta: Render clean cooking metrics under title - no blog fluff
     document.getElementById('recipeTitleDisplay').innerText = this.recipe.title;
-    
+
     const descEl = document.getElementById('recipeDescDisplay');
     if (descEl) {
       const metaParts = [];
@@ -2758,7 +2990,8 @@ class RecipeApp {
       descEl.innerText = `⏱️ ${metaParts.join(' • ')}`;
     }
 
-    document.getElementById('servingsDisplay').innerText = `${this.recipe.currentServings} Servings`;
+    const servingCount = this.recipe.currentServings;
+    document.getElementById('servingsDisplay').innerText = `${servingCount} ${servingCount === 1 ? 'Serving' : 'Servings'}`;
     this.updateStatusBadge();
 
     // Render Ingredients List
@@ -2806,7 +3039,7 @@ class RecipeApp {
 
         const qtyStr = ing.quantity !== null ? formatQuantityFraction(ing.quantity) : '';
         const unitStr = ing.unit ? ` ${ing.unit}` : '';
-        
+
         let cleanName = (ing.name || '').trim()
           .replace(/&#39;|&apos;/g, "'")
           .replace(/&quot;/g, '"')
@@ -2902,7 +3135,7 @@ class RecipeApp {
       if (nextBtn) nextBtn.innerHTML = '<span>Start recipe</span><svg><use href="#icon-forward"></use></svg>';
     } else if (this.status === 'COMPLETED') {
       if (stepCounterEl) stepCounterEl.innerText = 'Completed! 🎉';
-      if (instructionEl) instructionEl.innerHTML = `<div class="completed-banner"><h2>All Done! 👨‍🍳</h2><p>You have finished making ${this.recipe.title}. Enjoy!</p></div>`;
+      if (instructionEl) instructionEl.innerHTML = `<div class="completed-banner"><h2>All Done!</h2></div>`;
       if (progressBar) progressBar.style.width = '100%';
       if (nextBtn) nextBtn.innerHTML = '<span>Restart</span><svg><use href="#icon-repeat"></use></svg>';
     } else {
@@ -2919,11 +3152,13 @@ class RecipeApp {
       }
     }
 
+    document.getElementById('btnToggleMic')?.classList.toggle('celebrating', this.status === 'COMPLETED');
+
     // Render detected step timer suggestions
     const timerSuggestionContainer = document.getElementById('stepTimerSuggestion');
     const timerChipsContainer = document.getElementById('stepTimerChips');
     if (timerSuggestionContainer && timerChipsContainer) {
-      if (this.currentStepIndex >= 0 && this.recipe.steps[this.currentStepIndex]) {
+      if (this.status !== 'COMPLETED' && this.currentStepIndex >= 0 && this.recipe.steps[this.currentStepIndex]) {
         const currentStep = this.recipe.steps[this.currentStepIndex];
         const detected = extractStepTimers(currentStep.instruction);
         if (detected.length > 0) {
@@ -2969,25 +3204,7 @@ class RecipeApp {
     const input = (rawUrl || '').trim();
     if (!input) return;
 
-    // 1. Instant offline sample keyword detection
-    const lower = input.toLowerCase();
-    if (lower.includes('cookie') || lower === 'cookies') {
-      this.recordAudit('Loading built-in sample: Chocolate Chip Cookies');
-      this.loadSampleRecipe('cookies');
-      return;
-    }
-    if (lower.includes('chicken') || lower.includes('tuscan')) {
-      this.recordAudit('Loading built-in sample: Tuscan Garlic Chicken');
-      this.loadSampleRecipe('chicken');
-      return;
-    }
-    if (lower.includes('pancake') || lower.includes('blueberry') || lower === 'pancakes') {
-      this.recordAudit('Loading built-in sample: Blueberry Pancakes');
-      this.loadSampleRecipe('pancakes');
-      return;
-    }
-
-    // 2. Direct plain text recipe or JSON-LD/HTML markup pasted into URL input
+    // 1. Direct plain text recipe or JSON-LD/HTML markup pasted into URL input
     if (input.includes('\n') || input.startsWith('{') || input.includes('"@type"') || input.includes('<script') || input.includes('<html')) {
       try {
         this.recordAudit('Parsing pasted recipe content...');
@@ -3001,191 +3218,156 @@ class RecipeApp {
       }
     }
 
-    this.recordAudit(`Fetching recipe: ${input}`);
-
-    // 3. Localhost Node server backend (if running npm start locally)
-    const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-    if (isLocalhost) {
-      try {
-        const res = await fetch('/api/parse-recipe', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ url: input })
-        });
-        if (res.ok) {
-          const data = await res.json();
-          if (data.success && data.recipe) {
-            this.loadRecipe(data.recipe);
-            return;
-          }
-        }
-      } catch (e) {
-        console.warn('Local API fetch failed, trying client-side fallback:', e);
-      }
+    // Normalize URL
+    let targetUrl = input;
+    if (!/^https?:\/\//i.test(targetUrl)) {
+      targetUrl = `https://${targetUrl}`;
     }
 
-    // 4. Client-side extraction via multi-gateway CORS proxies (for GitHub Pages & static hosting)
-    const proxyGateways = [
-      {
-        name: 'Jina AI Reader',
-        url: `https://r.jina.ai/${input}`,
-        extract: async (res) => res.text()
-      },
-      {
-        name: 'AllOrigins',
-        url: `https://api.allorigins.win/get?url=${encodeURIComponent(input)}`,
-        extract: async (res) => {
-          const data = await res.json();
-          return data.contents;
-        }
-      },
-      {
-        name: 'CodeTabs',
-        url: `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(input)}`,
-        extract: async (res) => res.text()
-      }
-    ];
-
-    for (const proxy of proxyGateways) {
-      try {
-        this.recordAudit(`Attempting extraction via ${proxy.name}...`);
-        const response = await fetch(proxy.url, {
-          headers: {
-            'X-Return-Format': 'markdown'
-          }
-        });
-        if (response.ok) {
-          const content = await proxy.extract(response);
-          if (content && content.length > 100) {
-            // Attempt 1: Schema.org JSON-LD extraction
-            try {
-              const recipe = extractRecipeFromHtml(content, input);
-              if (recipe && recipe.steps.length > 0) {
-                this.recordAudit(`Extracted via ${proxy.name}: ${recipe.title}`);
-                this.loadRecipe(recipe);
-                return;
-              }
-            } catch {}
-
-            // Attempt 2: Markdown / Plain Text extraction (e.g. from Jina Reader)
-            try {
-              const recipe = parseRecipeFromPlainText(content);
-              if (recipe && recipe.steps.length > 0) {
-                this.recordAudit(`Extracted via ${proxy.name}: ${recipe.title}`);
-                this.loadRecipe(recipe);
-                return;
-              }
-            } catch {}
-          }
-        }
-      } catch (proxyErr) {
-        console.warn(`Proxy ${proxy.name} failed:`, proxyErr);
-      }
-    }
-
-    // 5. Friendly GitHub Pages static hosting explanation with automatic switch to Text Mode
-    const isGitHubPages = window.location.hostname.endsWith('github.io');
-    if (isGitHubPages || !isLocalhost) {
-      if (this.switchLoaderTab) this.switchLoaderTab('text');
-      alert(
-        'This recipe website blocked third-party scrapers (CORS protection).\n\n' +
-        'We switched you to the "Paste Recipe Text" tab! Simply copy and paste the recipe text or instructions from the page and click "Start Cooking".'
-      );
-    } else {
-      alert('Could not extract recipe from this URL. Please verify the URL or try another recipe.');
-    }
-  }
-
-  async loadSampleRecipe(sampleKey) {
-    // Built-in offline fallback recipes for instant zero-network usage
-    const OFFLINE_SAMPLES = {
-      cookies: {
-        id: 'recipe-cookies',
-        title: 'Classic Chewy Chocolate Chip Cookies',
-        description: 'Golden edges with a soft, chewy center loaded with melted chocolate chunks.',
-        originalServings: 24,
-        currentServings: 24,
-        scaleFactor: 1.0,
-        ingredients: [
-          { id: 'ing-1', raw: '2 1/4 cups flour', name: 'all-purpose flour', quantity: 2.25, unit: 'cups' },
-          { id: 'ing-2', raw: '1 tsp baking soda', name: 'baking soda', quantity: 1, unit: 'tsp' },
-          { id: 'ing-3', raw: '1/2 tsp salt', name: 'salt', quantity: 0.5, unit: 'tsp' },
-          { id: 'ing-4', raw: '1 cup butter', name: 'unsalted butter', quantity: 1, unit: 'cup', notes: 'softened' },
-          { id: 'ing-5', raw: '3/4 cup granulated sugar', name: 'granulated sugar', quantity: 0.75, unit: 'cup' },
-          { id: 'ing-6', raw: '3/4 cup brown sugar', name: 'packed brown sugar', quantity: 0.75, unit: 'cup' },
-          { id: 'ing-7', raw: '2 large eggs', name: 'large eggs', quantity: 2, unit: 'piece' },
-          { id: 'ing-8', raw: '2 cups chocolate chips', name: 'chocolate chips', quantity: 2, unit: 'cups' }
-        ],
-        steps: [
-          { id: 1, instruction: 'Preheat oven to 375°F (190°C) and line two baking sheets with parchment paper.' },
-          { id: 2, instruction: 'Whisk together flour, baking soda, and salt in a bowl. Set aside.' },
-          { id: 3, instruction: 'Beat softened butter, granulated sugar, and brown sugar until creamy, about 2 minutes.' },
-          { id: 4, instruction: 'Add eggs one at a time, beating well, then fold in flour mixture and chocolate chips.' },
-          { id: 5, instruction: 'Drop rounded tablespoons of dough onto baking sheets 2 inches apart.' },
-          { id: 6, instruction: 'Bake for 9 to 11 minutes until golden brown around edges but soft in center.' },
-          { id: 7, instruction: 'Cool on baking sheets for 2 minutes, then transfer to wire racks.' }
-        ]
-      },
-      chicken: {
-        id: 'recipe-chicken',
-        title: 'Creamy Tuscan Garlic Chicken',
-        description: 'Pan-seared chicken breasts smothered in a rich garlic, sun-dried tomato, and spinach cream sauce.',
-        originalServings: 4,
-        currentServings: 4,
-        scaleFactor: 1.0,
-        ingredients: [
-          { id: 'ing-1', raw: '1.5 lbs chicken breasts', name: 'boneless chicken breasts', quantity: 1.5, unit: 'lbs', group: 'Chicken' },
-          { id: 'ing-2', raw: '2 tbsp olive oil', name: 'olive oil', quantity: 2, unit: 'tbsp', group: 'Chicken' },
-          { id: 'ing-3', raw: '1 cup heavy cream', name: 'heavy cream', quantity: 1, unit: 'cup', group: 'Cream Sauce' },
-          { id: 'ing-4', raw: '4 cloves garlic', name: 'garlic', quantity: 4, unit: 'cloves', notes: 'minced', group: 'Cream Sauce' },
-          { id: 'ing-5', raw: '2 cups baby spinach', name: 'fresh baby spinach', quantity: 2, unit: 'cups', group: 'Cream Sauce' },
-          { id: 'ing-6', raw: '1/2 cup Parmesan cheese', name: 'grated Parmesan cheese', quantity: 0.5, unit: 'cup', group: 'Cream Sauce' }
-        ],
-        steps: [
-          { id: 1, instruction: 'Season chicken breasts evenly with Italian seasoning, salt, and pepper.' },
-          { id: 2, instruction: 'Heat olive oil in a skillet. Sear chicken for 5 minutes per side until golden brown (165°F).' },
-          { id: 3, instruction: 'Sauté minced garlic in skillet for 1 minute until fragrant.' },
-          { id: 4, instruction: 'Pour in heavy cream and broth, simmer for 3 minutes.' },
-          { id: 5, instruction: 'Stir in fresh baby spinach for 2 minutes until wilted, return chicken to pan, and serve.' }
-        ]
-      },
-      pancakes: {
-        id: 'recipe-pancakes',
-        title: 'Fluffy Blueberry Pancakes',
-        description: 'Thick, diner-style fluffy blueberry pancakes made with real buttermilk.',
-        originalServings: 4,
-        currentServings: 4,
-        scaleFactor: 1.0,
-        ingredients: [
-          { id: 'ing-1', raw: '2 cups flour', name: 'all-purpose flour', quantity: 2, unit: 'cups' },
-          { id: 'ing-2', raw: '2 cups buttermilk', name: 'buttermilk', quantity: 2, unit: 'cups' },
-          { id: 'ing-3', raw: '2 large eggs', name: 'eggs', quantity: 2, unit: 'piece' },
-          { id: 'ing-4', raw: '1 cup fresh blueberries', name: 'fresh blueberries', quantity: 1, unit: 'cup' }
-        ],
-        steps: [
-          { id: 1, instruction: 'Whisk together flour, sugar, baking powder, and salt in a large bowl.' },
-          { id: 2, instruction: 'Whisk buttermilk, eggs, and melted butter. Fold wet ingredients into dry and rest for 5 minutes.' },
-          { id: 3, instruction: 'Pour 1/4 cup batter per pancake onto medium heat skillet. Cook for 3 minutes until bubbles form.' },
-          { id: 4, instruction: 'Flip and cook another 2 minutes until golden brown. Serve hot with maple syrup.' }
-        ]
-      }
-    };
-
-    if (OFFLINE_SAMPLES[sampleKey]) {
-      this.loadRecipe(OFFLINE_SAMPLES[sampleKey]);
-      return;
+    const btn = document.getElementById('btnLoadUrl');
+    const originalBtnHtml = btn ? btn.innerHTML : '';
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<span>Loading...</span>';
     }
 
     try {
-      const res = await fetch('/api/samples');
-      const data = await res.json();
-      const found = data.samples.find(s => s.id === sampleKey);
-      if (found && found.recipe) {
-        this.loadRecipe(found.recipe);
+      this.recordAudit(`Fetching recipe: ${targetUrl}`);
+
+      // 2. Localhost Node server backend (if running npm start locally)
+      const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+      if (isLocalhost) {
+        try {
+          const res = await fetch('/api/parse-recipe', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ url: targetUrl })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data.success && data.recipe) {
+              this.loadRecipe(data.recipe);
+              return;
+            }
+          }
+        } catch (e) {
+          console.warn('Local API fetch failed, trying client-side fallback:', e);
+        }
       }
-    } catch {
-      console.log('Server not responding, using offline fallback.');
+
+      // 3. Client-side extraction via multi-gateway CORS proxies (for GitHub Pages & static hosting)
+      // Note: We use simple GET requests without custom headers so proxies don't fail CORS preflight
+      const proxyGateways = [
+        {
+          name: 'Jina AI Reader',
+          url: `https://r.jina.ai/${targetUrl}`,
+          extract: async (res) => res.text()
+        },
+        {
+          name: 'AllOrigins',
+          url: `https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`,
+          extract: async (res) => {
+            const data = await res.json();
+            return data.contents;
+          }
+        },
+        {
+          name: 'CodeTabs',
+          url: `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`,
+          extract: async (res) => res.text()
+        }
+      ];
+
+      for (const proxy of proxyGateways) {
+        try {
+          this.recordAudit(`Attempting extraction via ${proxy.name}...`);
+          const response = await fetch(proxy.url);
+          if (response.ok) {
+            const content = await proxy.extract(response);
+            if (content && content.length > 100) {
+              // Attempt 1: Schema.org JSON-LD extraction
+              try {
+                const recipe = extractRecipeFromHtml(content, targetUrl);
+                if (recipe && recipe.steps.length > 0) {
+                  this.recordAudit(`Extracted via ${proxy.name}: ${recipe.title}`);
+                  this.loadRecipe(recipe);
+                  return;
+                }
+              } catch { }
+
+              // Attempt 2: Markdown / Plain Text extraction (e.g. from Jina Reader)
+              try {
+                const recipe = parseRecipeFromPlainText(content, targetUrl);
+                if (recipe && recipe.steps.length > 0) {
+                  this.recordAudit(`Extracted via ${proxy.name}: ${recipe.title}`);
+                  this.loadRecipe(recipe);
+                  return;
+                }
+              } catch { }
+            }
+          }
+        } catch (proxyErr) {
+          console.warn(`Proxy ${proxy.name} failed:`, proxyErr);
+        }
+      }
+
+      // 4. Friendly inline fallback when a recipe site blocks scraping
+      const isGitHubPages = window.location.hostname.endsWith('github.io');
+      if (isGitHubPages || !isLocalhost) {
+        if (this.switchLoaderTab) this.switchLoaderTab('text');
+        this.showLoaderFeedback(
+          'That site blocked automated import. Switched to Paste text — copy the recipe from the page and click Start Cooking.',
+          'info'
+        );
+      } else {
+        this.showLoaderFeedback(
+          'Could not extract a recipe from that URL. Double-check the link or paste the recipe text instead.',
+          'error'
+        );
+      }
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = originalBtnHtml;
+      }
     }
+  }
+
+  loadSampleRecipe() {
+    const sampleRecipe = {
+      id: 'recipe-cookies',
+      title: 'Classic Chewy Chocolate Chip Cookies',
+      description: 'Golden edges with a soft, chewy center loaded with melted chocolate chunks.',
+      originalServings: 24,
+      currentServings: 24,
+      scaleFactor: 1.0,
+      prepTimeMinutes: 15,
+      cookTimeMinutes: 10,
+      totalTimeMinutes: 30,
+      ingredients: [
+        { id: 'ing-1', raw: '2 1/4 cups all-purpose flour', name: 'all-purpose flour', quantity: 2.25, unit: 'cups' },
+        { id: 'ing-2', raw: '1 tsp baking soda', name: 'baking soda', quantity: 1, unit: 'tsp' },
+        { id: 'ing-3', raw: '1/2 tsp fine sea salt', name: 'fine sea salt', quantity: 0.5, unit: 'tsp' },
+        { id: 'ing-4', raw: '1 cup unsalted butter, softened', name: 'unsalted butter', quantity: 1, unit: 'cup', notes: 'softened' },
+        { id: 'ing-5', raw: '3/4 cup granulated sugar', name: 'granulated sugar', quantity: 0.75, unit: 'cup' },
+        { id: 'ing-6', raw: '3/4 cup packed brown sugar', name: 'packed brown sugar', quantity: 0.75, unit: 'cup' },
+        { id: 'ing-7', raw: '2 large eggs, room temperature', name: 'eggs', quantity: 2, unit: 'piece', notes: 'room temperature' },
+        { id: 'ing-8', raw: '2 tsp pure vanilla extract', name: 'vanilla extract', quantity: 2, unit: 'tsp' },
+        { id: 'ing-9', raw: '2 cups semi-sweet chocolate chips', name: 'chocolate chips', quantity: 2, unit: 'cups' }
+      ],
+      steps: [
+        { id: 1, instruction: 'Preheat oven to 375°F (190°C) and line two large baking sheets with parchment paper.' },
+        { id: 2, instruction: 'In a medium bowl, whisk together the flour, baking soda, and salt. Set dry mixture aside.' },
+        { id: 3, instruction: 'In a large stand mixer, beat the softened butter, granulated sugar, and brown sugar until creamy and light, about 2 minutes.' },
+        { id: 4, instruction: 'Add eggs one at a time, beating well after each addition, then stir in vanilla extract.' },
+        { id: 5, instruction: 'Gradually blend in flour mixture on low speed, then fold in the chocolate chips with a spatula.' },
+        { id: 6, instruction: 'Drop rounded tablespoons of dough onto prepared baking sheets, leaving 2 inches between cookies.' },
+        { id: 7, instruction: 'Bake for 9 to 11 minutes until golden brown around the edges but still soft in the center.' },
+        { id: 8, instruction: 'Cool on baking sheets for 2 minutes, then transfer cookies to wire racks to cool completely.' }
+      ]
+    };
+
+    this.loadRecipe(sampleRecipe);
   }
 }
 
@@ -3264,6 +3446,12 @@ class ScreenWakeLockManager {
 
 // Initialize Application when DOM is ready
 window.addEventListener('DOMContentLoaded', () => {
+  // Unregister any stale Service Worker from earlier versions so updates show immediately
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then((registrations) => {
+      registrations.forEach((reg) => reg.unregister());
+    }).catch(() => { });
+  }
   window.app = new RecipeApp();
   window.screenManager = new ScreenWakeLockManager();
 });

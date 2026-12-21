@@ -104,7 +104,7 @@ test('Recipe State Machine - Step Traversal & Progression', async (t) => {
     assert.throws(() => sm.jump_to_step(0), /Invalid step number/);
   });
 
-  await t.test('transitions to COMPLETED when advancing past last step', () => {
+  await t.test('transitions to COMPLETED when advancing past last step and restarts on next_step()', () => {
     const sm = new RecipeStateMachine();
     sm.loadRecipe(CHOCOLATE_CHIP_COOKIES);
 
@@ -115,6 +115,12 @@ test('Recipe State Machine - Step Traversal & Progression', async (t) => {
     assert.equal(result.status, 'COMPLETED');
     assert.equal(result.step, null);
     assert.equal(sm.get_state().status, 'COMPLETED');
+
+    // Calling next_step() from COMPLETED restarts at step 1
+    const restarted = sm.next_step();
+    assert.equal(restarted.status, 'READING_STEP');
+    assert.equal(restarted.step?.id, 1);
+    assert.equal(sm.get_state().currentStepIndex, 0);
   });
 });
 

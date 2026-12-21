@@ -3,7 +3,7 @@
  * Provides offline caching, background resilience, and instantaneous loading.
  */
 
-const CACHE_NAME = 'souschef-cache-v30';
+const CACHE_NAME = 'souschef-cache-v42';
 
 const STATIC_ASSETS = [
   './',
@@ -44,7 +44,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
-  // For API calls (e.g. sample recipes or recipe parser)
+  // For API calls (e.g. recipe parser proxy)
   if (url.pathname.startsWith('/api/')) {
     event.respondWith(
       fetch(event.request)

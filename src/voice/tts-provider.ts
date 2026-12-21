@@ -154,12 +154,14 @@ export class ElevenLabsTTSAdapter implements TTSProvider {
   private modelId: string;
   private audioContext: AudioContext | null = null;
   private currentSource: AudioBufferSourceNode | null = null;
+  private abortController: AbortController | null = null;
+  private speechSessionId: number = 0;
   private _isSpeaking: boolean = false;
 
   constructor(config: { apiKey?: string; voiceId?: string; modelId?: string } = {}) {
     this.apiKey = config.apiKey || '';
-    // Default to 'Rachel' - ElevenLabs conversational voice
-    this.voiceId = config.voiceId || '21m00Tcm4TlvDq8ikWAM';
+    // Default to 'Bella' - ElevenLabs expressive, warm voice
+    this.voiceId = config.voiceId || 'EXAVITQu4vr4xnSDxMaL';
     this.modelId = config.modelId || 'eleven_turbo_v2_5';
   }
 
@@ -200,14 +202,19 @@ export class ElevenLabsTTSAdapter implements TTSProvider {
     }
 
     this.stop();
+    const sessionId = this.speechSessionId;
 
     try {
       options.onStart?.();
       this._isSpeaking = true;
 
+      const controller = new AbortController();
+      this.abortController = controller;
+
       const voice = options.voiceId || this.voiceId;
       const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}/stream`, {
         method: 'POST',
+        signal: controller.signal,
         headers: {
           'xi-api-key': this.apiKey,
           'Content-Type': 'application/json'
@@ -222,32 +229,50 @@ export class ElevenLabsTTSAdapter implements TTSProvider {
         })
       });
 
+      if (sessionId !== this.speechSessionId) return;
+
       if (!res.ok) {
         throw new Error(`ElevenLabs API HTTP ${res.status}: ${res.statusText}`);
       }
 
       const arrayBuffer = await res.arrayBuffer();
+      if (sessionId !== this.speechSessionId) return;
+
       if (!this.audioContext) {
         const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
         this.audioContext = new AudioCtx();
       }
 
       const audioBuffer = await this.audioContext.decodeAudioData(arrayBuffer);
+      if (sessionId !== this.speechSessionId) return;
+
       const source = this.audioContext.createBufferSource();
       source.buffer = audioBuffer;
       source.connect(this.audioContext.destination);
       this.currentSource = source;
 
       return new Promise((resolve) => {
+        if (sessionId !== this.speechSessionId) {
+          resolve();
+          return;
+        }
         source.onended = () => {
+          if (sessionId !== this.speechSessionId) {
+            resolve();
+            return;
+          }
           this._isSpeaking = false;
           this.currentSource = null;
+          this.abortController = null;
           options.onEnd?.();
           resolve();
         };
         source.start(0);
       });
-    } catch (err) {
+    } catch (err: any) {
+      if (sessionId !== this.speechSessionId || err?.name === 'AbortError') {
+        return;
+      }
       this._isSpeaking = false;
       console.error('ElevenLabs playback error:', err);
       options.onError?.(err);
@@ -255,9 +280,18 @@ export class ElevenLabsTTSAdapter implements TTSProvider {
   }
 
   stop(): void {
+    this.speechSessionId += 1;
+    if (this.abortController) {
+      try {
+        this.abortController.abort();
+      } catch {}
+      this.abortController = null;
+    }
     if (this.currentSource) {
       try {
-        this.currentSource.stop();
+        this.currentSource.onended = null;
+        this.currentSource.stop(0);
+        this.currentSource.disconnect();
       } catch {}
       this.currentSource = null;
     }

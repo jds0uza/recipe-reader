@@ -1,279 +1,23 @@
 /**
  * Deterministic Recipe Scaler
- * Handles fraction parsing, quantity scaling, and formatted text generation for display and TTS readout.
+ * Handles quantity scaling and formatted text generation for display and TTS readout.
+ * Note: Raw parsing methods (parseIngredient, parseQuantity) are located in recipe-parser.ts
+ * and re-exported here for backwards compatibility.
  */
 
 import type { Ingredient } from './types.ts';
 
-const UNICODE_FRACTIONS: Record<string, number> = {
-  '½': 0.5,
-  '⅓': 1 / 3,
-  '⅔': 2 / 3,
-  '¼': 0.25,
-  '¾': 0.75,
-  '⅕': 0.2,
-  '⅖': 0.4,
-  '⅗': 0.6,
-  '⅘': 0.8,
-  '⅙': 1 / 6,
-  '⅚': 5 / 6,
-  '⅛': 0.125,
-  '⅜': 0.375,
-  '⅝': 0.625,
-  '⅞': 0.875,
-};
-
-const COMMON_UNITS = [
-  'tablespoon', 'tablespoons', 'tbsp', 'tbs', 'tb',
-  'teaspoon', 'teaspoons', 'tsp', 'ts',
-  'cup', 'cups', 'c',
-  'ounce', 'ounces', 'oz',
-  'fluid ounce', 'fluid ounces', 'fl oz',
-  'pound', 'pounds', 'lb', 'lbs',
-  'gram', 'grams', 'g',
-  'kilogram', 'kilograms', 'kg',
-  'milliliter', 'milliliters', 'ml',
-  'liter', 'liters', 'l',
-  'pinch', 'pinches',
-  'dash', 'dashes',
-  'clove', 'cloves',
-  'slice', 'slices',
-  'piece', 'pieces',
-  'sprig', 'sprigs',
-  'stalk', 'stalks',
-  'can', 'cans',
-  'package', 'packages', 'pkg',
-  'bunch', 'bunches',
-  'head', 'heads'
-];
-
-/**
- * Converts a raw quantity string (e.g. "1 1/2", "3/4", "½", "2.5") to a number
- */
-export function parseQuantity(str: string): number | null {
-  if (!str) return null;
-  const trimmed = str.trim();
-  if (!trimmed) return null;
-
-  // Check for unicode fractions directly
-  if (UNICODE_FRACTIONS[trimmed] !== undefined) {
-    return UNICODE_FRACTIONS[trimmed];
-  }
-
-  // Replace unicode fractions with space + decimal or fraction
-  let normalized = trimmed;
-  for (const [char, val] of Object.entries(UNICODE_FRACTIONS)) {
-    if (normalized.includes(char)) {
-      normalized = normalized.replace(new RegExp(char, 'g'), ` ${val}`);
-    }
-  }
-
-  // Handle mixed fractions like "1 1/2" or "1 0.5"
-  const parts = normalized.trim().split(/\s+/);
-  if (parts.length === 2) {
-    const whole = parseFloat(parts[0]);
-    const frac = parseQuantity(parts[1]);
-    if (!isNaN(whole) && frac !== null) {
-      return whole + frac;
-    }
-  }
-
-  // Handle simple fraction "1/2", "3/4"
-  if (trimmed.includes('/')) {
-    const [num, denom] = trimmed.split('/').map(s => parseFloat(s.trim()));
-    if (!isNaN(num) && !isNaN(denom) && denom !== 0) {
-      return num / denom;
-    }
-  }
-
-  const parsed = parseFloat(trimmed);
-  return isNaN(parsed) ? null : parsed;
-}
-
-/**
- * Decodes standard and numeric HTML entities
- */
-export function cleanHtmlEntities(text: string): string {
-  if (!text) return '';
-  return text
-    .replace(/&#39;|&apos;/g, "'")
-    .replace(/&quot;/g, '"')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(parseInt(code, 10)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCharCode(parseInt(code, 16)));
-}
-
-/**
- * Strips matching outer parentheses safely using depth tracking
- */
-function stripOuterParens(text: string): string {
-  let s = text.trim();
-  let changed = true;
-  while (changed && s.startsWith('(') && s.endsWith(')')) {
-    let depth = 0;
-    let matchedEnd = false;
-    for (let i = 0; i < s.length; i++) {
-      if (s[i] === '(') depth++;
-      else if (s[i] === ')') {
-        depth--;
-        if (depth === 0) {
-          if (i === s.length - 1) matchedEnd = true;
-          break;
-        }
-      }
-    }
-    if (matchedEnd) {
-      s = s.slice(1, -1).trim();
-    } else {
-      changed = false;
-    }
-  }
-  return s;
-}
-
-/**
- * Strips outer brackets and common leading punctuation from ingredient notes
- */
-function cleanIngredientNotes(notes?: string): string | undefined {
-  if (!notes) return undefined;
-  let s = stripOuterParens(notes);
-  // Remove leading comma, dash, colon, or semicolon (e.g. ", or olive oil", "- for colour")
-  s = s.replace(/^[,;:\-\s]+/, '').trim();
-  s = stripOuterParens(s);
-  return s || undefined;
-}
-
-/**
- * Detects and extracts trailing parenthetical notes from an ingredient string,
- * scanning backward from the final ')' to correctly handle nested parens and double brackets.
- */
-function extractTrailingParenthetical(str: string): { name: string; notes: string } | null {
-  const s = str.trim();
-  if (!s.endsWith(')')) return null;
-
-  let depth = 0;
-  for (let i = s.length - 1; i >= 0; i--) {
-    if (s[i] === ')') depth++;
-    else if (s[i] === '(') {
-      depth--;
-      if (depth === 0) {
-        let startIdx = i;
-        while (startIdx > 0 && (s[startIdx - 1] === '(' || (s[startIdx - 1] === ' ' && startIdx > 1 && s[startIdx - 2] === '('))) {
-          startIdx--;
-        }
-        return {
-          name: s.slice(0, startIdx).trim(),
-          notes: s.slice(startIdx).trim()
-        };
-      }
-    }
-  }
-  return null;
-}
-
-/**
- * Parses a raw ingredient line into structured Ingredient object
- */
-export function parseIngredient(rawText: string, id: string = `ing-${Math.random().toString(36).substr(2, 9)}`): Ingredient {
-  const clean = cleanHtmlEntities(rawText).trim();
-  if (!clean) {
-    return { id, raw: rawText, name: rawText, quantity: null, unit: null };
-  }
-
-  // 1. Dual measurement support (e.g. '500 g/ 1 lb pork mince', '30g / 2 tbsp butter')
-  const dualMeasureRegex = /^(\d+(?:\.\d+)?|\d+\/\d+|\d+\s+\d+\/\d+)\s*([a-z]+)\s*\/\s*(\d+(?:\.\d+)?|\d+\/\d+|\d+\s+\d+\/\d+)\s*([a-z]+)\s+(.*)/i;
-  const dualMatch = clean.match(dualMeasureRegex);
-
-  let quantity: number | null = null;
-  let unit: string | null = null;
-  let remaining = clean;
-
-  if (dualMatch) {
-    quantity = parseQuantity(dualMatch[1]);
-    const unit1 = dualMatch[2].toLowerCase();
-    const unit2 = dualMatch[4].toLowerCase();
-    unit = `${unit1} / ${dualMatch[3]} ${unit2}`;
-    remaining = dualMatch[5].trim();
-  } else {
-    // 2. Quantity range: e.g. '1/4 - 1/2 tsp' or '1 - 2 cloves'
-    const rangeRegex = /^((?:\d+\s+)?\d+\/\d+|\d+(?:\.\d+)?|[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞])\s*[-–—]\s*((?:\d+\s+)?\d+\/\d+|\d+(?:\.\d+)?|[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞])\s*/i;
-    const rangeMatch = remaining.match(rangeRegex);
-
-    if (rangeMatch) {
-      quantity = parseQuantity(rangeMatch[2]);
-      remaining = remaining.slice(rangeMatch[0].length).trim();
-    } else {
-      // 3. Single leading quantity
-      const qtyRegex = /^((?:\d+\s+)?\d+\/\d+|\d+(?:\.\d+)?|[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞])\s*/i;
-      const qtyMatch = remaining.match(qtyRegex);
-
-      if (qtyMatch) {
-        quantity = parseQuantity(qtyMatch[1].trim());
-        remaining = remaining.slice(qtyMatch[0].length).trim();
-      }
-    }
-
-    // Match unit
-    const unitMatch = remaining.match(/^([a-z]+(?:\s+[a-z]+)?)\b/i);
-    if (unitMatch) {
-      const candidateUnit = unitMatch[1].toLowerCase();
-      const matched = COMMON_UNITS.find(u => u === candidateUnit || candidateUnit.startsWith(u + ' '));
-      if (matched) {
-        unit = matched;
-        remaining = remaining.slice(unit.length).trim();
-        if (remaining.toLowerCase().startsWith('of ')) {
-          remaining = remaining.slice(3).trim();
-        }
-      }
-    }
-  }
-
-  // 4. Extract name and notes
-  let candidateName = remaining;
-  let notes: string | undefined;
-
-  // Check for trailing parenthetical first (handles nested parens and double brackets without splitting commas inside them)
-  const trailingParen = extractTrailingParenthetical(remaining);
-  if (trailingParen) {
-    candidateName = trailingParen.name;
-    notes = cleanIngredientNotes(trailingParen.notes);
-  } else if (remaining.includes(',')) {
-    // If no trailing parenthetical, split by the first comma that is outside of any parentheses
-    let commaIdx = -1;
-    let depth = 0;
-    for (let i = 0; i < remaining.length; i++) {
-      if (remaining[i] === '(') depth++;
-      else if (remaining[i] === ')') depth = Math.max(0, depth - 1);
-      else if (remaining[i] === ',' && depth === 0) {
-        commaIdx = i;
-        break;
-      }
-    }
-
-    if (commaIdx !== -1) {
-      candidateName = remaining.slice(0, commaIdx);
-      notes = cleanIngredientNotes(remaining.slice(commaIdx + 1));
-    }
-  }
-
-  // Strip trailing/leading punctuation or dangling parens from candidateName
-  let finalName = candidateName.replace(/[,;:\-\s(]+$/, '').replace(/^[\s(]+/, '').trim();
-  if (!finalName) {
-    finalName = clean;
-  }
-
-  return {
-    id,
-    raw: rawText,
-    name: finalName,
-    quantity,
-    unit,
-    notes
-  };
-}
+// Re-export parsing methods from recipe-parser.ts for backwards compatibility
+export {
+  UNICODE_FRACTIONS,
+  COMMON_UNITS,
+  parseQuantity,
+  cleanHtmlEntities,
+  stripOuterParens,
+  cleanIngredientNotes,
+  extractTrailingParenthetical,
+  parseIngredient
+} from './recipe-parser.ts';
 
 /**
  * Converts a decimal quantity into a human-friendly cooking fraction
@@ -315,101 +59,45 @@ export function formatQuantityFraction(qty: number): string {
   return (Math.round(qty * 100) / 100).toString();
 }
 
-export const UNIT_EXPANSIONS: Record<string, { singular: string; plural: string }> = {
-  tsp: { singular: 'teaspoon', plural: 'teaspoons' },
-  ts: { singular: 'teaspoon', plural: 'teaspoons' },
-  teaspoon: { singular: 'teaspoon', plural: 'teaspoons' },
-  teaspoons: { singular: 'teaspoon', plural: 'teaspoons' },
+// Declarative unit definitions: [singular, pluralOverride (null defaults to singular + 's'), aliases]
+const UNIT_DEFINITIONS: Array<[string, string | null, string[]]> = [
+  ['teaspoon', null, ['tsp', 'ts']],
+  ['tablespoon', null, ['tbsp', 'tbs', 'tb']],
+  ['cup', null, ['c']],
+  ['ounce', null, ['oz']],
+  ['fluid ounce', null, ['fl oz', 'fl. oz', 'fl oz.']],
+  ['pound', null, ['lb', 'lbs']],
+  ['gram', null, ['g']],
+  ['kilogram', null, ['kg', 'kgs']],
+  ['milliliter', null, ['ml']],
+  ['liter', null, ['l']],
+  ['pint', null, ['pt']],
+  ['quart', null, ['qt']],
+  ['gallon', null, ['gal']],
+  ['pinch', 'pinches', []],
+  ['dash', 'dashes', []],
+  ['clove', null, []],
+  ['slice', null, []],
+  ['piece', null, []],
+  ['sprig', null, []],
+  ['stalk', null, []],
+  ['can', null, []],
+  ['package', null, ['pkg', 'pkgs']],
+  ['bunch', 'bunches', []],
+  ['head', null, []],
+];
 
-  tbsp: { singular: 'tablespoon', plural: 'tablespoons' },
-  tbs: { singular: 'tablespoon', plural: 'tablespoons' },
-  tb: { singular: 'tablespoon', plural: 'tablespoons' },
-  tablespoon: { singular: 'tablespoon', plural: 'tablespoons' },
-  tablespoons: { singular: 'tablespoon', plural: 'tablespoons' },
+export const UNIT_EXPANSIONS: Record<string, { singular: string; plural: string }> = {};
 
-  c: { singular: 'cup', plural: 'cups' },
-  cup: { singular: 'cup', plural: 'cups' },
-  cups: { singular: 'cup', plural: 'cups' },
-
-  oz: { singular: 'ounce', plural: 'ounces' },
-  ounce: { singular: 'ounce', plural: 'ounces' },
-  ounces: { singular: 'ounce', plural: 'ounces' },
-
-  'fl oz': { singular: 'fluid ounce', plural: 'fluid ounces' },
-  'fl. oz': { singular: 'fluid ounce', plural: 'fluid ounces' },
-  'fl oz.': { singular: 'fluid ounce', plural: 'fluid ounces' },
-  'fluid ounce': { singular: 'fluid ounce', plural: 'fluid ounces' },
-  'fluid ounces': { singular: 'fluid ounce', plural: 'fluid ounces' },
-
-  lb: { singular: 'pound', plural: 'pounds' },
-  lbs: { singular: 'pound', plural: 'pounds' },
-  pound: { singular: 'pound', plural: 'pounds' },
-  pounds: { singular: 'pound', plural: 'pounds' },
-
-  g: { singular: 'gram', plural: 'grams' },
-  gram: { singular: 'gram', plural: 'grams' },
-  grams: { singular: 'gram', plural: 'grams' },
-
-  kg: { singular: 'kilogram', plural: 'kilograms' },
-  kgs: { singular: 'kilogram', plural: 'kilograms' },
-  kilogram: { singular: 'kilogram', plural: 'kilograms' },
-  kilograms: { singular: 'kilogram', plural: 'kilograms' },
-
-  ml: { singular: 'milliliter', plural: 'milliliters' },
-  milliliter: { singular: 'milliliter', plural: 'milliliters' },
-  milliliters: { singular: 'milliliter', plural: 'milliliters' },
-
-  l: { singular: 'liter', plural: 'liters' },
-  liter: { singular: 'liter', plural: 'liters' },
-  liters: { singular: 'liter', plural: 'liters' },
-
-  pt: { singular: 'pint', plural: 'pints' },
-  pint: { singular: 'pint', plural: 'pints' },
-  pints: { singular: 'pint', plural: 'pints' },
-
-  qt: { singular: 'quart', plural: 'quarts' },
-  quart: { singular: 'quart', plural: 'quarts' },
-  quarts: { singular: 'quart', plural: 'quarts' },
-
-  gal: { singular: 'gallon', plural: 'gallons' },
-  gallon: { singular: 'gallon', plural: 'gallons' },
-  gallons: { singular: 'gallon', plural: 'gallons' },
-
-  pinch: { singular: 'pinch', plural: 'pinches' },
-  pinches: { singular: 'pinch', plural: 'pinches' },
-
-  dash: { singular: 'dash', plural: 'dashes' },
-  dashes: { singular: 'dash', plural: 'dashes' },
-
-  clove: { singular: 'clove', plural: 'cloves' },
-  cloves: { singular: 'clove', plural: 'cloves' },
-
-  slice: { singular: 'slice', plural: 'slices' },
-  slices: { singular: 'slice', plural: 'slices' },
-
-  piece: { singular: 'piece', plural: 'pieces' },
-  pieces: { singular: 'piece', plural: 'pieces' },
-
-  sprig: { singular: 'sprig', plural: 'sprigs' },
-  sprigs: { singular: 'sprig', plural: 'sprigs' },
-
-  stalk: { singular: 'stalk', plural: 'stalks' },
-  stalks: { singular: 'stalk', plural: 'stalks' },
-
-  can: { singular: 'can', plural: 'cans' },
-  cans: { singular: 'can', plural: 'cans' },
-
-  pkg: { singular: 'package', plural: 'packages' },
-  pkgs: { singular: 'package', plural: 'packages' },
-  package: { singular: 'package', plural: 'packages' },
-  packages: { singular: 'package', plural: 'packages' },
-
-  bunch: { singular: 'bunch', plural: 'bunches' },
-  bunches: { singular: 'bunch', plural: 'bunches' },
-
-  head: { singular: 'head', plural: 'heads' },
-  heads: { singular: 'head', plural: 'heads' },
-};
+for (const [singular, pluralOverride, aliases] of UNIT_DEFINITIONS) {
+  const plural = pluralOverride || `${singular}s`;
+  const entry = { singular, plural };
+  UNIT_EXPANSIONS[singular] = entry;
+  UNIT_EXPANSIONS[plural] = entry;
+  for (const alias of aliases) {
+    UNIT_EXPANSIONS[alias] = entry;
+  }
+}
 
 /**
  * Normalizes unit abbreviations to their full spoken singular or plural form for TTS
@@ -492,6 +180,16 @@ export function expandTextForSpeech(text: string): string {
   result = result.replace(/\b(\d+(?:\.\d+)?)\s*(?:hr|hrs|hours?)\.?\b/gi, (_match, num) => {
     return parseFloat(num) <= 1 ? `${num} hour` : `${num} hours`;
   });
+
+  // 3. Expand temperatures for natural TTS (e.g. "350 degrees F (176 C)" -> "350 degrees Fahrenheit (176 Celsius)")
+  result = result.replace(/\b(\d+(?:\.\d+)?)\s*°\s*F\b/gi, '$1 degrees Fahrenheit');
+  result = result.replace(/\b(\d+(?:\.\d+)?)\s*°\s*C\b/gi, '$1 degrees Celsius');
+  result = result.replace(/\b(\d+(?:\.\d+)?)\s*(?:degrees?|deg\.?)\s*F\b/gi, '$1 degrees Fahrenheit');
+  result = result.replace(/\b(\d+(?:\.\d+)?)\s*(?:degrees?|deg\.?)\s*C\b/gi, '$1 degrees Celsius');
+  result = result.replace(/\b(\d+(?:\.\d+)?)\s*°\b/g, '$1 degrees');
+  result = result.replace(/\(\s*(\d+(?:\.\d+)?)\s*C\s*\)/gi, '($1 Celsius)');
+  result = result.replace(/\b([3-9]\d|\d{3,})\s*F\b(?!\w)/gi, '$1 Fahrenheit');
+  result = result.replace(/\b([5-9]\d|\d{3,})\s*C\b(?!\w)/gi, '$1 Celsius');
 
   return result;
 }

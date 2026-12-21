@@ -8,8 +8,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { extractRecipeFromHtml, parseRecipeFromSchema } from './src/core/recipe-parser.ts';
-import { CHOCOLATE_CHIP_COOKIES, TUSCAN_GARLIC_CHICKEN, SAMPLE_JSON_LD_HTML } from './src/fixtures/sample-recipes.ts';
+import { extractRecipeFromHtml, parseRecipeFromSchema, parseRecipeFromPlainText } from './src/core/recipe-parser.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -48,7 +47,7 @@ const server = http.createServer(async (req, res) => {
     req.on('end', async () => {
       try {
         const payload = JSON.parse(body || '{}');
-        const targetUrl = payload.url?.trim();
+        let targetUrl = payload.url?.trim();
         const rawHtml = payload.html?.trim();
 
         // 1. If raw HTML provided directly
@@ -59,48 +58,78 @@ const server = http.createServer(async (req, res) => {
           return;
         }
 
-        // 2. Sample or mocked URLs
-        if (!targetUrl || targetUrl.includes('cookies') || targetUrl.includes('sample-cookies')) {
-          res.writeHead(200, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ success: true, recipe: CHOCOLATE_CHIP_COOKIES }));
+        if (!targetUrl) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ success: false, error: 'No URL provided' }));
           return;
         }
 
-        if (targetUrl.includes('chicken') || targetUrl.includes('tuscan')) {
-          res.writeHead(200, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ success: true, recipe: TUSCAN_GARLIC_CHICKEN }));
-          return;
+        // Normalize target URL (prepend https:// if missing)
+        if (!/^https?:\/\//i.test(targetUrl)) {
+          targetUrl = `https://${targetUrl}`;
         }
 
-        if (targetUrl.includes('pancake')) {
-          const recipe = extractRecipeFromHtml(SAMPLE_JSON_LD_HTML, targetUrl);
-          res.writeHead(200, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ success: true, recipe }));
-          return;
-        }
-
-        // 3. Live URL fetching (using Node's native fetch)
+        // 2. Direct fetch with full browser-like headers
         try {
           const response = await fetch(targetUrl, {
             headers: {
               'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-              'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
+              'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+              'Accept-Language': 'en-US,en;q=0.9'
             }
           });
 
-          if (!response.ok) {
-            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+          if (response.ok) {
+            const html = await response.text();
+            try {
+              const recipe = extractRecipeFromHtml(html, targetUrl);
+              res.writeHead(200, { 'Content-Type': 'application/json' });
+              res.end(JSON.stringify({ success: true, recipe }));
+              return;
+            } catch {
+              // Try plain text extraction from the fetched HTML
+              const recipe = parseRecipeFromPlainText(html, targetUrl);
+              if (recipe && recipe.steps.length > 0) {
+                res.writeHead(200, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ success: true, recipe }));
+                return;
+              }
+            }
+          }
+          throw new Error(`Direct fetch returned HTTP ${response.status}`);
+        } catch (directErr) {
+          // 3. Fallback: Server-side Jina AI Reader gateway
+          try {
+            const jinaUrl = `https://r.jina.ai/${targetUrl}`;
+            const jinaRes = await fetch(jinaUrl, {
+              headers: {
+                'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)'
+              }
+            });
+
+            if (jinaRes.ok) {
+              const jinaText = await jinaRes.text();
+              let recipe;
+              try {
+                recipe = extractRecipeFromHtml(jinaText, targetUrl);
+              } catch {
+                recipe = parseRecipeFromPlainText(jinaText, targetUrl);
+              }
+
+              if (recipe && recipe.steps.length > 0) {
+                res.writeHead(200, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ success: true, recipe }));
+                return;
+              }
+            }
+          } catch (jinaErr) {
+            console.warn('Server Jina fallback error:', jinaErr.message);
           }
 
-          const html = await response.text();
-          const recipe = extractRecipeFromHtml(html, targetUrl);
-          res.writeHead(200, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ success: true, recipe }));
-        } catch (fetchErr) {
           res.writeHead(400, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({
             success: false,
-            error: `Failed to extract recipe from URL: ${fetchErr.message}. You can try one of the built-in sample recipes or paste raw HTML.`
+            error: `Failed to extract recipe from URL: ${directErr.message}. You can also paste the recipe text directly.`
           }));
         }
       } catch (err) {
@@ -108,19 +137,6 @@ const server = http.createServer(async (req, res) => {
         res.end(JSON.stringify({ success: false, error: err.message }));
       }
     });
-    return;
-  }
-
-  // API: Sample recipes listing
-  if (pathname === '/api/samples' && req.method === 'GET') {
-    res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({
-      samples: [
-        { id: 'cookies', name: 'Classic Chocolate Chip Cookies', recipe: CHOCOLATE_CHIP_COOKIES },
-        { id: 'chicken', name: 'Creamy Tuscan Garlic Chicken', recipe: TUSCAN_GARLIC_CHICKEN },
-        { id: 'pancakes', name: 'Fluffy Blueberry Pancakes', recipe: extractRecipeFromHtml(SAMPLE_JSON_LD_HTML) }
-      ]
-    }));
     return;
   }
 
@@ -142,7 +158,10 @@ const server = http.createServer(async (req, res) => {
     const ext = path.extname(filePath).toLowerCase();
     const contentType = MIME_TYPES[ext] || 'application/octet-stream';
 
-    res.writeHead(200, { 'Content-Type': contentType });
+    res.writeHead(200, {
+      'Content-Type': contentType,
+      'Cache-Control': 'no-store'
+    });
     fs.createReadStream(filePath).pipe(res);
   });
 });

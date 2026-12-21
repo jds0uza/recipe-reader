@@ -9,9 +9,9 @@ When cooking, it's difficult to constantly tap a screen with messy hands or reme
 
 Works offline out of the box using your browser's built-in voice, with a plug-and-play architecture ready for ElevenLabs AI voices to bring warmth and natural, human narration to the kitchen.
 
-1. **Messy hands & distance:** Users stand several feet away from the screen; once the mic is active, navigation operates via voice commands so you don't have to touch greasy screens.
+1. **Messy hands & distance:** Users stand several feet away from the screen; once the mic is active, navigation operates via voice commands so you do not have to touch greasy screens.
 2. **Deterministic step progression:** The state machine guarantees steps are read in order without skipping ahead or losing state.
-3. **Echo suppression & feedback prevention:** When the assistant speaks, mic input is automatically suppressed with a cooldown period so the device doesn't hear and re-execute its own voice.
+3. **Echo suppression & feedback prevention:** When the assistant speaks, mic input is automatically suppressed with a cooldown period so the device does not hear and re-execute its own voice.
 4. **Inactivity:** The app stays reliable during long sessions by pausing listening when the browser tab is minimized, recycling speech listeners, and sleeping after 5 minutes of inactivity.
 5. **Zero external dependencies:** Runs entirely on native browser Web APIs and modern Node.js with built-in TypeScript support—no npm packages or build step to install.
 6. **Kitchen-first UI:** Designed and prototyped in **Figma** with large typography and high-contrast buttons readable from across the counter, built with clean semantic HTML and CSS.
@@ -61,9 +61,8 @@ SousChef makes it easy to load recipes from anywhere, even on static hosts like 
 2. **1-Click Browser Bookmarklet ("Cook with SousChef"):**
    - Drag the **👨‍🍳 Cook with SousChef** bookmarklet from the app into your browser's bookmarks bar.
    - Whenever you are browsing a recipe on *any* site (including paywalled or bot-gated pages), click the bookmarklet to open SousChef with the full recipe instantly extracted and ready to cook.
-3. **Instant Offline Samples & Direct Text Paste:**
-   - Select from built-in recipes (*Chocolate Chip Cookies*, *Tuscan Garlic Chicken*, *Blueberry Pancakes*) for 100% offline, zero-network cooking.
-   - Or switch to the **Paste Recipe Text** tab to paste unstructured ingredients and instructions copied from emails, notes, or cookbooks.
+3. **Direct Text Paste:**
+   - Switch to the **Paste Recipe Text** tab to paste unstructured ingredients and instructions copied from emails, notes, or cookbooks.
 
 ---
 
@@ -84,7 +83,7 @@ Open your browser at:
 http://localhost:3000
 ```
 
-*(Alternatively, open `public/index.html` directly in any modern browser—offline sample recipes work with zero server required!)*
+*(Alternatively, open `public/index.html` directly in any modern browser—client-side URL parsing and bookmarklet import work with zero server required!)*
 
 ### Voice Commands Supported
 

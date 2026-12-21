@@ -66,7 +66,7 @@ export class RecipeStateMachine {
   next_step(): { step: RecipeStep | null; status: StateMachineStatus } {
     this.assertRecipeLoaded();
 
-    if (this.status === 'READY' || this.currentStepIndex === -1) {
+    if (this.status === 'READY' || this.status === 'COMPLETED' || this.currentStepIndex === -1) {
       const step = this.start();
       return { step, status: this.status };
     }
